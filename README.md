@@ -1,16 +1,17 @@
 # Bolt Brawl: Scrapyard Showdown
 
-A run-and-gun boss rush you can play right in your browser. Two little repair robots, Bolt and Rivet, explore the valley, upgrade their gear at the shop and battle giant machine bosses to win back the stolen Power Cells from Baron Blackout.
+A run-and-gun boss rush you can play right in your browser. Two little repair robots, Bolt and Rivet, explore the valley, upgrade their gear at the shop and battle giant machine bosses to win back the stolen Power Cells from Baron Blackout. Then the real villain shows up: Motherboard. Take Lumen's ferry to two new islands, win the Uplink Keys and ride the Sky Lift to her Cloud Citadel.
 
 **Play it here:** https://bigaz.github.io/Game1/
 
 ## Features
 - Explorable overworld with hidden scrap, townsfolk and locked areas
-- 4 bosses with 3 phases each, plus a training yard
+- Three areas to explore: Sprocketville Valley, Tidebolt Isle and Glacier Isle, linked by a ferry
+- 7 bosses with 3 phases each (including the final boss), plus a training yard
 - Shop with blasters, chips and supers
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties and 3 save files
-- Guided tutorial (starts automatically on a new game, or pick TUTORIAL on the title screen)
+- Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
 
 ## Controls
