@@ -19,12 +19,12 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 |---|---|---|---|
 | Move / aim | Arrows or WASD | WASD | Arrows |
 | Jump | Z or Space | F or Space | L |
-| Shoot (only with Auto-fire off) | X | G | ; |
+| Shoot (hold, or tap for nonstop fire) | X | G | ; |
 | Dash | C | H | ' |
 | Super | V | T | P |
 | Swap blaster | E | R | O |
 | Lock aim | Shift | Q | / |
 
-Auto-fire is on by default, so blasters shoot by themselves and you only need to move and jump. Some laptop and Chromebook keyboards can't register three keys at once, so this keeps jumping and shooting working together. Switch to Hold Button in Options or the pause menu if you prefer.
+Hold the shoot button to fire, or tap it once to keep firing nonstop and tap it again to stop. Nonstop fire helps on laptop and Chromebook keyboards that can't register three keys at once, because you only need to move and jump. Options also has Hold Only (classic) and Auto-Fire.
 
 Pause with Esc or Enter. Press M to mute. Click the game first if the keys do nothing.

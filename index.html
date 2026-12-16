@@ -37,8 +37,11 @@ let gt=0,shake=0,hitStop=0,muted=false,LOW=false,PRACTICE=false;
 try{document.fonts.load('40px "Lilita One"');document.fonts.load('800 20px "Nunito"');document.fonts.load('20px "Cousine"');}catch(e){}
 
 // ---------------------------------------------------------------- options
-let OPT={music:0.7,sfx:0.8,shake:true,crt:false,gfx:'auto',fire:'auto'};
+let OPT={music:0.7,sfx:0.8,shake:true,crt:false,gfx:'auto',shoot:'tap'};
 try{const o=JSON.parse(localStorage.getItem('bb2_opt')||'null');if(o&&typeof o==='object')OPT=Object.assign(OPT,o);}catch(e){}
+delete OPT.fire;if(!['tap','hold','auto'].includes(OPT.shoot))OPT.shoot='tap';
+const SHOOT_MODES=['tap','hold','auto'],SHOOT_NAME={tap:'TAP OR HOLD',hold:'HOLD ONLY',auto:'AUTO-FIRE'};
+function cycleShoot(d){const i=SHOOT_MODES.indexOf(OPT.shoot);OPT.shoot=SHOOT_MODES[(i+(d<0?2:1))%3];}
 LOW=OPT.gfx==='fast';
 function saveOpt(){try{localStorage.setItem('bb2_opt',JSON.stringify(OPT));}catch(e){}}
 
@@ -1076,7 +1079,13 @@ function updPlayer(p,dt){
  if(p.y<-80){p.y=-80;if(p.vy<0)p.vy=0;}
  if(c.hit('swap')&&p.load.b2){p.wpn=1-p.wpn;sfx(700,0.06,'square',0.04,900);floatText(BLASTERS[curW(p)].name,p.x+15,p.y-16,15,'#fff',0.8);}
  const wk=curW(p),wd=BLASTERS[wk];
- if((OPT.fire==='auto'||c.held('shoot'))&&p.shootCD<=0&&p.dashT<=0&&!F.lose){p.shootCD=wd.cd;const gx=p.x+15+p.aimx*24,gy=p.y+(p.duck?32:28)+p.aimy*20;wd.fire(p,p.aimx,p.aimy,gx,gy);if(wd.snd)sfx(...wd.snd);}
+ let firing;if(OPT.shoot==='auto')firing=true;else if(OPT.shoot==='hold')firing=c.held('shoot');
+ else{const h=c.held('shoot');
+  if(c.hit('shoot')){p.fPrev=!!p.fireOn;p.fDown=gt;p.fireOn=true;p.fPend=true;}
+  if(p.fPend&&!h){p.fPend=false;const tap=gt-p.fDown<0.25;p.fireOn=tap?!p.fPrev:p.fPrev;
+   if(tap&&!F.lose){floatText(p.fireOn?'NONSTOP FIRE!':'FIRE OFF',p.x+15,p.y-16,15,p.fireOn?'#7ff7ff':'#ff8fb0',0.8);sfx(p.fireOn?880:440,0.08,'square',0.05,p.fireOn?1320:300);}}
+  firing=!!p.fireOn;}
+ if(firing&&p.shootCD<=0&&p.dashT<=0&&!F.lose){p.shootCD=wd.cd;const gx=p.x+15+p.aimx*24,gy=p.y+(p.duck?32:28)+p.aimy*20;wd.fire(p,p.aimx,p.aimy,gx,gy);if(wd.snd)sfx(...wd.snd);}
  if(c.hit('super')&&p.sup>=100&&!F.lose)doSuper(p);}
 function doSuper(p){const k=p.load.sup||'megablast';p.sup=0;F.stat.superUsed=true;F.supers++;
  if(k==='megablast'){const a=Math.atan2(p.aimy,p.aimx);pBullets.push({owner:p,x:p.x+15+p.aimx*30,y:p.y+28+p.aimy*30,vx:Math.cos(a)*700,vy:Math.sin(a)*700,life:2,dmg:40,r:28,kind:'big',big:true,nosup:true,age:0});shakeIt(10);noise(0.4,0.2);sfx(160,0.5,'sawtooth',0.1,900);comic('MEGA BLAST!',p.x+15,p.y-50,24,'#ffe14a',0.9,'#3fa9f5');}
@@ -1170,8 +1179,8 @@ const TUT=[
  {t:()=>`Now hop! Jump with ${k2('jump')}. Hold it down to jump higher.`,ok:s=>s.jumped},
  {t:()=>'Something low coming at you? Hold DOWN to duck under it.',ok:s=>s.ducked>0.5},
  {t:()=>`Dash with ${k2('dash')}. You're untouchable for a split second, so zip right through bullets!`,ok:s=>s.dashed},
- {t:()=>OPT.fire==='auto'?'Your blaster fires all by itself! Face Punchy and blast him.':`Punchy can take it! Hold ${k2('shoot')} to blast him.`,start:()=>{F.stat.dmg=0;},ok:s=>s.dmg>=15},
- {t:()=>OPT.fire==='auto'?'Hold UP to aim up. Pop all 3 balloons!':'Hold UP while shooting to aim up. Pop all 3 balloons!',start:spawnBalloons,ok:s=>s.balloons>=3},
+ {t:()=>OPT.shoot==='auto'?'Your blaster fires all by itself! Face Punchy and blast him.':OPT.shoot==='tap'?`Hold ${k2('shoot')} to blast Punchy. Or TAP it once to keep firing nonstop, and tap again to stop!`:`Punchy can take it! Hold ${k2('shoot')} to blast him.`,start:()=>{F.stat.dmg=0;},ok:s=>s.dmg>=15},
+ {t:()=>OPT.shoot==='auto'?'Hold UP to aim up. Pop all 3 balloons!':'Hold UP while shooting to aim up. Pop all 3 balloons!',start:spawnBalloons,ok:s=>s.balloons>=3},
  {t:()=>`Hop onto the platform, then press DOWN + ${k2('jump')} to drop back through it.`,ok:s=>s.dropped},
  {t:()=>`Your SUPER meter is full! Press ${k2('super')} to let it rip!`,start:()=>players.forEach(p=>p.sup=100),ok:s=>s.superUsed},
  {t:()=>`Hold ${k2('lock')} to plant your feet and aim in 8 directions. It even stops wind from pushing you!`,ok:s=>s.locked>0.6},
@@ -1247,7 +1256,7 @@ function drawPlayerHUD(p){const R=p.i===1,y=500,x=R?W-20:20;
  const mw=110,mx=R?x-p.maxHp*38-mw-12:x+p.maxHp*38+10;rr(mx,y-6,mw,14,7);fs('#2a2440',3);
  if(p.sup>0){rr(mx+2,y-4,(mw-4)*p.sup/100,10,5);cx.fillStyle=p.sup>=100&&Math.sin(gt*12)>0?'#fff':'#ffe14a';cx.fill();}
  txt(p.sup>=100?`SUPER! [${keyLbl('super',p.i)}]`:'SUPER',mx+mw/2,y-20,12,p.sup>=100?'#ffe14a':'#cfc6ff','center',true,BODY);
- const ix=R?mx-26:mx+mw+26;drawItemIcon(curW(p),ix,y+1,0.75);if(p.load.b2)txt(`[${keyLbl('swap',p.i)}] swap`,ix,y+22,10,'#cfc6ff','center',true,BODY);
+ const ix=R?mx-26:mx+mw+26;drawItemIcon(curW(p),ix,y+1,0.75);if(OPT.shoot==='tap'&&p.fireOn&&!p.fPend&&!p.down)txt('NONSTOP',ix,y-20,11,'#7ff7ff','center',true,BODY);if(p.load.b2)txt(`[${keyLbl('swap',p.i)}] swap`,ix,y+22,10,'#cfc6ff','center',true,BODY);
  if(p.load.chip==='shield'&&!p.shield){const u=p.shieldT/25;rr(R?x-90:x,y+16,90,6,3);fs('#2a2440',2);rr(R?x-90:x,y+16,90*u,6,3);cx.fillStyle='#7ff7ff';cx.fill();}
  if(p.down&&players.length>1&&Math.sin(gt*6)>0)txt(players.some(q=>!q.down)?'DOWN! Partner, grab the battery!':'',R?W-200:200,y-60,15,'#ff8fb0','center',true,BODY);}
 function drawFightHUD(){
@@ -1274,12 +1283,12 @@ function drawFight(){const sh=OPT.shake&&shake>0?shake:0;cx.save();if(sh)cx.tran
  drawFightHUD();drawIntro();}
 
 // ---------------------------------------------------------------- pause
-function pauseItems(){return['Resume','Retry',`Music: ${Math.round(OPT.music*10)}/10`,`Sound: ${Math.round(OPT.sfx*10)}/10`,`Shooting: ${OPT.fire==='auto'?'AUTO-FIRE':'HOLD BUTTON'}`,F.key==='tutorial'?(PRACTICE?'Back to title':'Skip training'):'Exit to map'];}
-function ctlLines(){const pad=PADS[0].on||PADS[1].on;const l=s=>{const K=KEYLBL[s];return`${K.move} move · ${K.jump} jump · ${OPT.fire==='auto'?'auto-fire':K.shoot+' shoot'} · ${K.dash} dash · ${K.super} super · ${K.swap} swap · ${K.lock} lock aim`;};
- const out=players.length>1?['P1: '+l('p1'),'P2: '+l('p2')]:[l('solo')+' · Down duck'];if(pad)out.push(`Gamepad: A jump · ${OPT.fire==='auto'?'auto-fire':'X shoot'} · B dash · Y super · RB swap · LB lock`);return out;}
+function pauseItems(){return['Resume','Retry',`Music: ${Math.round(OPT.music*10)}/10`,`Sound: ${Math.round(OPT.sfx*10)}/10`,`Shooting: ${SHOOT_NAME[OPT.shoot]}`,F.key==='tutorial'?(PRACTICE?'Back to title':'Skip training'):'Exit to map'];}
+function ctlLines(){const pad=PADS[0].on||PADS[1].on;const l=s=>{const K=KEYLBL[s];return`${K.move} move · ${K.jump} jump · ${OPT.shoot==='auto'?'auto-fire':OPT.shoot==='tap'?K.shoot+' shoot (tap: nonstop)':K.shoot+' shoot'} · ${K.dash} dash · ${K.super} super · ${K.swap} swap · ${K.lock} lock aim`;};
+ const out=players.length>1?['P1: '+l('p1'),'P2: '+l('p2')]:[l('solo')+' · Down duck'];if(pad)out.push(`Gamepad: A jump · ${OPT.shoot==='auto'?'auto-fire':OPT.shoot==='tap'?'X shoot (tap: nonstop)':'X shoot'} · B dash · Y super · RB swap · LB lock`);return out;}
 function pauseUpdate(){const n=6;if(MI.up()){F.psel=(F.psel+n-1)%n;blip();}if(MI.down()){F.psel=(F.psel+1)%n;blip();}
  const it=F.psel;if(it===2||it===3){const k=it===2?'music':'sfx';const d=MI.left()?-1:MI.right()?1:0;if(d){OPT[k]=clamp(Math.round(OPT[k]*10+d)/10,0,1);Snd.vol();saveOpt();blip();}}
- if(it===4&&(MI.left()||MI.right()||MI.ok())){OPT.fire=OPT.fire==='auto'?'hold':'auto';saveOpt();blip();return;}
+ if(it===4&&(MI.left()||MI.right()||MI.ok())){cycleShoot(MI.left()?-1:1);for(const p of players){p.fireOn=false;p.fPend=false;}saveOpt();blip();return;}
  if(MI.back()){F.paused=false;return;}
  if(MI.ok()){if(it===0)F.paused=false;else if(it===1){F.paused=false;F.over=true;Shutter.go(()=>startFight(F.key,F.diff,true));}else if(it===5){F.paused=false;F.over=true;if(PRACTICE)Shutter.go(()=>{endPractice();go('title');});else{if(F.key==='tutorial'&&!SAVE.clear.tutorial){SAVE.flags.skipTut=1;writeSave();}Shutter.go(()=>go('world'));}}}}
 function drawPause(){cx.fillStyle='rgba(10,6,30,0.65)';cx.fillRect(0,0,W,H);panel(W/2-360,52,720,450,'#241a4a',6);txt('PAUSED',W/2,94,40,'#ffe14a');
@@ -2120,22 +2129,22 @@ const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel
 
 // ---------------------------------------------------------------- options + controls
 const Options={sel:0,back:'title',enter(a){this.back=(a&&a.back)||'title';this.sel=0;},
- rows(){return[['Music volume',`${Math.round(OPT.music*10)}/10`],['Sound volume',`${Math.round(OPT.sfx*10)}/10`],['Screen shake',OPT.shake?'ON':'OFF'],['Arcade TV filter',OPT.crt?'ON':'OFF'],['Graphics',{auto:'AUTO',fancy:'FANCY',fast:'FAST'}[OPT.gfx]||'AUTO'],['Shooting',OPT.fire==='auto'?'AUTO-FIRE':'HOLD BUTTON'],['Back','']];},
+ rows(){return[['Music volume',`${Math.round(OPT.music*10)}/10`],['Sound volume',`${Math.round(OPT.sfx*10)}/10`],['Screen shake',OPT.shake?'ON':'OFF'],['Arcade TV filter',OPT.crt?'ON':'OFF'],['Graphics',{auto:'AUTO',fancy:'FANCY',fast:'FAST'}[OPT.gfx]||'AUTO'],['Shooting',SHOOT_NAME[OPT.shoot]],['Back','']];},
  update(){const n=7;if(MI.up()){this.sel=(this.sel+n-1)%n;blip();}if(MI.down()){this.sel=(this.sel+1)%n;blip();}if(MI.back()){go(this.back);return;}
   const d=MI.left()?-1:MI.right()?1:0,ok=MI.ok();
   if(this.sel<2&&d){const k=this.sel?'sfx':'music';OPT[k]=clamp(Math.round(OPT[k]*10+d)/10,0,1);Snd.vol();saveOpt();blip();}
-  if(this.sel===2&&(d||ok)){OPT.shake=!OPT.shake;saveOpt();blip();}if(this.sel===3&&(d||ok)){OPT.crt=!OPT.crt;saveOpt();blip();}if(this.sel===4&&(d||ok)){const G=['auto','fancy','fast'];let i=G.indexOf(OPT.gfx);i=(i+(d<0?2:1))%3;OPT.gfx=G[i];LOW=OPT.gfx==='fast';saveOpt();blip();}if(this.sel===5&&(d||ok)){OPT.fire=OPT.fire==='auto'?'hold':'auto';saveOpt();blip();}if(this.sel===6&&ok){tock();go(this.back);}},
+  if(this.sel===2&&(d||ok)){OPT.shake=!OPT.shake;saveOpt();blip();}if(this.sel===3&&(d||ok)){OPT.crt=!OPT.crt;saveOpt();blip();}if(this.sel===4&&(d||ok)){const G=['auto','fancy','fast'];let i=G.indexOf(OPT.gfx);i=(i+(d<0?2:1))%3;OPT.gfx=G[i];LOW=OPT.gfx==='fast';saveOpt();blip();}if(this.sel===5&&(d||ok)){cycleShoot(d||1);saveOpt();blip();}if(this.sel===6&&ok){tock();go(this.back);}},
  draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('OPTIONS',W/2,70,44,'#ffe14a');
   this.rows().forEach(([a,b],i)=>{const on=this.sel===i,y=128+i*52;rr(W/2-260,y-22,520,44,14);fs(on?'#fff4d6':'#2f2160',3);txt(a,W/2-236,y,20,on?INK:'#fff','left',false,BODY);if(b){txt(b,W/2+236,y,20,on?'#c2185b':'#ffe14a','right',false);if(on){cx.font=font(20);tri(W/2+236-cx.measureText(b).width-16,y,7,'left');fs(INK,0);}}});
-  txt(this.sel===4?'Auto switches to Fast graphics if the game starts to lag. Fast = fewer effects, smoother play.':this.sel===5?(OPT.fire==='auto'?'Auto-fire: your blaster shoots by itself, so you only need to move and jump.':'Hold Button: hold the shoot key to fire, like a classic arcade game.'):'Settings are shared by every save file.',W/2,H-40,14,'#9a90c0','center',false,BODY);}};
+  txt(this.sel===4?'Auto switches to Fast graphics if the game starts to lag. Fast = fewer effects, smoother play.':this.sel===5?{tap:'Hold shoot to fire, or TAP it once to keep firing nonstop (tap again to stop).',hold:'Classic: you only fire while you hold the shoot button.',auto:'Your blaster fires all the time, so you only need to move and jump.'}[OPT.shoot]:'Settings are shared by every save file.',W/2,H-40,14,'#9a90c0','center',false,BODY);}};
 const Controls={back:'title',enter(a){this.back=(a&&a.back)||'title';},
  update(){if(MI.back()||MI.ok())go(this.back);},
  draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('CONTROLS',W/2,44,40,'#ffe14a');
   const col=(x,title,c,rows)=>{panel(x,80,290,370,'#2f2160',5);txt(title,x+145,108,20,c);rows.forEach(([a,b],i)=>{txt(a,x+18,144+i*28,15,'#cfc6ff','left',false,BODY);txt(b,x+272,144+i*28,15,'#fff','right',false,BODY);});};
-  col(20,'1 PLAYER (keyboard)','#7fd0ff',[['Move / aim','Arrows or WASD'],['Jump','Z or Space'],OPT.fire==='auto'?['Shoot','automatic']:['Shoot (hold)','X'],['Dash','C'],['Super','V'],['Swap blaster','E'],['Lock aim (hold)','Shift'],['Duck','Down'],['Drop through','Down + Jump'],['Pause / menu','Esc or Enter'],['Mute','M']]);
-  col(335,'2 PLAYERS (one keyboard)','#5ff0c0',[['','P1 (Bolt) · P2 (Rivet)'],['Move / aim','WASD · Arrows'],['Jump','F or Space · L'],OPT.fire==='auto'?['Shoot','automatic']:['Shoot (hold)','G · ;'],['Dash','H · \''],['Super','T · P'],['Swap blaster','R · O'],['Lock aim','Q · /'],['Map: talk / enter','your Jump key'],['Pause','Esc or Enter']]);
-  col(650,'GAMEPAD','#ffb347',[['Move / aim','Stick or D-pad'],['Jump','A'],OPT.fire==='auto'?['Shoot','automatic']:['Shoot (hold)','X or RT'],['Dash','B'],['Super','Y'],['Swap blaster','RB'],['Lock aim','LB or LT'],['Pause','Start'],['',''],['Pad 1 = P1,','pad 2 = P2']]);
-  txt(OPT.fire==='auto'?'Auto-fire is ON, so blasters shoot by themselves. You can change it in Options.':'Hold the shoot button to fire. Auto-fire is in Options.',W/2,H-62,14,'#ffe14a','center',false,BODY);txt('Press Esc to go back',W/2,H-34,16,'#fff','center',true,BODY);}};
+  col(20,'1 PLAYER (keyboard)','#7fd0ff',[['Move / aim','Arrows or WASD'],['Jump','Z or Space'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','X'],['Dash','C'],['Super','V'],['Swap blaster','E'],['Lock aim (hold)','Shift'],['Duck','Down'],['Drop through','Down + Jump'],['Pause / menu','Esc or Enter'],['Mute','M']]);
+  col(335,'2 PLAYERS (one keyboard)','#5ff0c0',[['','P1 (Bolt) · P2 (Rivet)'],['Move / aim','WASD · Arrows'],['Jump','F or Space · L'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','G · ;'],['Dash','H · \''],['Super','T · P'],['Swap blaster','R · O'],['Lock aim','Q · /'],['Map: talk / enter','your Jump key'],['Pause','Esc or Enter']]);
+  col(650,'GAMEPAD','#ffb347',[['Move / aim','Stick or D-pad'],['Jump','A'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','X or RT'],['Dash','B'],['Super','Y'],['Swap blaster','RB'],['Lock aim','LB or LT'],['Pause','Start'],['',''],['Pad 1 = P1,','pad 2 = P2']]);
+  txt({tap:'Tip: tap shoot once to fire nonstop, so you can jump and move without holding it. Tap again to stop.',hold:'Hold the shoot button to fire. You can change this in Options.',auto:'Auto-fire is ON, so blasters shoot by themselves. You can change it in Options.'}[OPT.shoot],W/2,H-62,14,'#ffe14a','center',false,BODY);txt('Press Esc to go back',W/2,H-34,16,'#fff','center',true,BODY);}};
 
 // ======================================================================
 //  SCENES + MAIN LOOP
