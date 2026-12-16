@@ -18,11 +18,13 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 | Action | 1 player | Player 1 (co-op) | Player 2 (co-op) |
 |---|---|---|---|
 | Move / aim | Arrows or WASD | WASD | Arrows |
-| Jump | Z or Space | F | L |
-| Shoot (hold) | X | G | ; |
+| Jump | Z or Space | F or Space | L |
+| Shoot (only with Auto-fire off) | X | G | ; |
 | Dash | C | H | ' |
 | Super | V | T | P |
 | Swap blaster | E | R | O |
 | Lock aim | Shift | Q | / |
+
+Auto-fire is on by default, so blasters shoot by themselves and you only need to move and jump. Some laptop and Chromebook keyboards can't register three keys at once, so this keeps jumping and shooting working together. Switch to Hold Button in Options or the pause menu if you prefer.
 
 Pause with Esc or Enter. Press M to mute. Click the game first if the keys do nothing.
