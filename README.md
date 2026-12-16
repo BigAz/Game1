@@ -8,6 +8,7 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 - Explorable overworld with hidden scrap, townsfolk and locked areas
 - Three areas to explore: Sprocketville Valley, Tidebolt Isle and Glacier Isle, linked by a ferry
 - 7 bosses with 3 phases each (including the final boss), plus a training yard
+- Battle start-up animation (players drop in, the boss makes an entrance, a name card sweeps in) and a power-up animation every time a boss reaches a new phase
 - Shop with blasters, chips and supers
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
