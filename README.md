@@ -10,6 +10,8 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 - Shop with blasters, chips and supers
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties and 3 save files
+- Guided tutorial (starts automatically on a new game, or pick TUTORIAL on the title screen)
+- Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
 
 ## Controls
 | Action | 1 player | Player 1 (co-op) | Player 2 (co-op) |
