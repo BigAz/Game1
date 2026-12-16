@@ -10,7 +10,7 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 - 7 bosses with 3 phases each (including the final boss), plus a training yard
 - Shop with blasters, chips and supers
 - 1 or 2 players on one keyboard, or gamepads
-- 3 difficulties and 3 save files
+- 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
 
