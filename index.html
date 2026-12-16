@@ -266,10 +266,10 @@ function drawCRT(){if(!crtCv){crtCv=document.createElement('canvas');crtCv.width
 
 // ---------------------------------------------------------------- save files
 const SLOTS=3;let SAVE=null,SLOT=0;
-function freshSave(players){return{v:2,scrap:0,owned:{zapper:1,megablast:1},
+function freshSave(players){return{v:2,eco:2,scrap:0,owned:{zapper:1,megablast:1},
  load:[{b1:'zapper',b2:'',chip:'',sup:'megablast'},{b1:'zapper',b2:'',chip:'',sup:'megablast'}],
  clear:{},got:{},talk:{},flags:{},diff:1,players:players||1,time:0,pos:null,map:'valley'};}
-function readSlot(i){try{const s=localStorage.getItem('bb2_slot'+i);if(!s)return null;const o=JSON.parse(s);if(!o||o.v!==2)return null;const f=freshSave();for(const k in o)f[k]=o[k];return f;}catch(e){return null;}}
+function readSlot(i){try{const s=localStorage.getItem('bb2_slot'+i);if(!s)return null;const o=JSON.parse(s);if(!o||o.v!==2)return null;const f=freshSave();for(const k in o)f[k]=o[k];if(!o.eco){f.scrap=Math.round((o.scrap||0)*3);f.eco=2;}return f;}catch(e){return null;}}
 function writeSave(){if(!SAVE||PRACTICE||SLOT<0)return;try{localStorage.setItem('bb2_slot'+SLOT,JSON.stringify(SAVE));}catch(e){}}
 function delSlot(i){try{localStorage.removeItem('bb2_slot'+i);}catch(e){}}
 function cellCount(s=SAVE){return s?['rustjaw','megavolt','overclock'].filter(k=>s.clear[k]).length:0;}
@@ -805,11 +805,11 @@ function Baron(){return baseBoss({key:'baron',name:'BARON BLACKOUT',sub:'Lord of
 
 // ---------------------------------------------------------------- roster
 const BOSSDEF={
- tutorial:{make:Dummy,arena:'yard',music:'yard',plats:[{x:300,y:360,w:170}],par:999,reward:3,title:'Training Yard'},
- rustjaw:{make:Rustjaw,arena:'junk',music:'fight',plats:[],par:85,reward:6,cell:true,title:"Rustjaw's Junkyard",say:'Fresh scrap for the crusher! Hold still, tin cans!'},
- megavolt:{make:Megavolt,arena:'plant',music:'fightB',plats:[{x:120,y:360,w:170},{x:395,y:320,w:170},{x:670,y:360,w:170}],par:100,reward:7,cell:true,title:'Sparkwell Power Plant',say:"Darling, you can't handle this much charisma... or VOLTAGE!"},
- overclock:{make:Overclock,arena:'clock',music:'fightC',plats:[{x:110,y:340,w:170},{x:680,y:340,w:170}],par:120,reward:8,cell:true,title:'The Clock Tower',say:"You're late. You're ALWAYS late. Time's UP!"},
- baron:{make:Baron,arena:'tower',music:'final',plats:[{x:90,y:350,w:150},{x:720,y:350,w:150}],par:150,reward:12,title:'Blackout Tower',say:'Power belongs to those who TAKE it. Lights out, little sparks!'}
+ tutorial:{make:Dummy,arena:'yard',music:'yard',plats:[{x:300,y:360,w:170}],par:999,reward:10,title:'Training Yard'},
+ rustjaw:{make:Rustjaw,arena:'junk',music:'fight',plats:[],par:85,reward:15,cell:true,title:"Rustjaw's Junkyard",say:'Fresh scrap for the crusher! Hold still, tin cans!'},
+ megavolt:{make:Megavolt,arena:'plant',music:'fightB',plats:[{x:120,y:360,w:170},{x:395,y:320,w:170},{x:670,y:360,w:170}],par:100,reward:18,cell:true,title:'Sparkwell Power Plant',say:"Darling, you can't handle this much charisma... or VOLTAGE!"},
+ overclock:{make:Overclock,arena:'clock',music:'fightC',plats:[{x:110,y:340,w:170},{x:680,y:340,w:170}],par:120,reward:20,cell:true,title:'The Clock Tower',say:"You're late. You're ALWAYS late. Time's UP!"},
+ baron:{make:Baron,arena:'tower',music:'final',plats:[{x:90,y:350,w:150},{x:720,y:350,w:150}],par:150,reward:28,title:'Blackout Tower',say:'Power belongs to those who TAKE it. Lights out, little sparks!'}
 };
 const PREVIEW={};
 function bossPreview(k){return PREVIEW[k]||(PREVIEW[k]=BOSSDEF[k].make());}
@@ -1153,11 +1153,11 @@ function drawBSFace(x,y,f,t){const W2='#fff',e=f.name;cx.fillStyle=W2;cx.strokeS
 
 // ---------------------------------------------------------------- roster additions
 Object.assign(BOSSDEF,{
- shellshock:{make:Shellshock,arena:'reef',music:'fight3',plats:[{x:110,y:350,w:160},{x:370,y:310,w:160}],par:115,reward:9,ukey:true,title:'The Sunken Sub',rtxt:'Reward: an Uplink Key + scrap',
+ shellshock:{make:Shellshock,arena:'reef',music:'fight3',plats:[{x:110,y:350,w:160},{x:370,y:310,w:160}],par:115,reward:22,ukey:true,title:'The Sunken Sub',
   say:"Ahoy, snack-sized sailors! I'll crack you open like clams!"},
- frostbyte:{make:Frostbyte,arena:'ice',music:'fight4',plats:[{x:110,y:350,w:150},{x:700,y:350,w:150}],par:120,reward:10,ukey:true,title:'The Ice Factory',rtxt:'Reward: an Uplink Key + scrap',
+ frostbyte:{make:Frostbyte,arena:'ice',music:'fight4',plats:[{x:110,y:350,w:150},{x:700,y:350,w:150}],par:120,reward:25,ukey:true,title:'The Ice Factory',
   say:'Brrr-illiant. Two more toys for my freezer collection.'},
- motherboard:{make:Motherboard,arena:'citadel',music:'final2',plats:[{x:90,y:350,w:150},{x:405,y:300,w:150},{x:720,y:350,w:150}],par:170,reward:15,title:'The Cloud Citadel',rtxt:'Reward: the fate of the whole world',
+ motherboard:{make:Motherboard,arena:'citadel',music:'final2',plats:[{x:90,y:350,w:150},{x:405,y:300,w:150},{x:720,y:350,w:150}],par:170,reward:35,title:'The Cloud Citadel',
   say:'Hello, small appliances. Please hold while I DELETE you.'}});
 
 // ---------------------------------------------------------------- new shot looks
@@ -1253,9 +1253,17 @@ Object.assign(SONG_VAR,{twist:{base:'final',bpm:96,lead:'tri',tp:-2},trueend:{ba
 // ======================================================================
 //  FIGHT ENGINE — players, blasters, chips, supers, HUD
 // ======================================================================
-const DIFFS=[{name:'Chill',hp:0.8,rate:1.25,spd:0.85,bonus:1,short:true,desc:'Slower bosses, +1 battery for each player, and bosses skip their final phase.'},
+const DIFFS=[{name:'Chill',hp:0.8,rate:1.25,spd:0.85,bonus:1,short:true,desc:'Slower bosses, +1 battery each, and bosses skip their final phase. Pays 25% less scrap.'},
  {name:'Normal',hp:1,rate:1,spd:1,bonus:0,desc:'The way the game is meant to be played.'},
- {name:'Overdrive',hp:1.2,rate:0.85,spd:1.12,bonus:0,desc:'Faster, tougher bosses. For experts only!'}];
+ {name:'Overdrive',hp:1.2,rate:0.85,spd:1.12,bonus:0,desc:'Faster, tougher bosses. For experts only! Pays 30% more scrap.'}];
+// ---------------------------------------------------------------- economy: every scrap amount in one place
+// You earn about 190 scrap by the final boss with B grades (more with better grades), and the shop costs 204 in all,
+// so you can buy one thing after training, about one or two after each boss, and nearly everything by the end.
+const ECON={tutorial:10,grade:3,replay:5,mul:[0.75,1,1.3],
+ gifts:{grandpa:5,mayor:3,fizz:3,kid:4,salt:4,coco:4,pengo:4,fisher:5}};
+// scrap for beating a boss: first win = boss reward + 3 per grade step; a rematch = 5 + 3 per grade step you improve
+function winScrap(k,diff,s,prevS){const def=BOSSDEF[k],m=ECON.mul[diff]??1;return prevS<0?Math.round((def.reward+s*ECON.grade)*m):Math.round((ECON.replay+Math.max(0,s-prevS)*ECON.grade)*m);}
+function rewardRange(k,diff){return[winScrap(k,diff,0,-1),winScrap(k,diff,GRADES.length-1,-1)];}
 const GRADES=['C','B','A','A+','S'];
 const CAUSES={chomp:'chomped by Rustjaw',bolt:'bonked by a flying hex nut',tire:'run over by a runaway tire',wave:'launched by a shockwave',junk:'buried under falling junk',orb:'fried by a plasma orb',spark:'zapped by a spinning spark',zap:'struck by lightning',laser:'sliced by a clock laser',gear:'flattened by a rolling gear',tick:'tagged by a tick-tock bullet',drone:'chased down by a drone',plug:'stung by a plug dart',bat:'bitten by a static bat',mine:'blindsided by a shadow mine',whip:'whipped by a power cable',spark2:'singed by falling sparks',body:'bumped right into the boss',ball:'hit by something nasty'};
 const TIPS=['Dashing makes you untouchable for a split second. Dash THROUGH bullets!','Hold Lock to plant your feet and aim in 8 directions.','Your super meter fills as you land hits. Save it for a big moment!','Try a different blaster from Sprocket\'s shop. Each boss has a favorite weakness.','Spring Boots give you a double jump. Great for dodging!','Chill difficulty slows bosses down and gives you an extra battery.','On platforms, press Down + Jump to drop through.','Each boss gets meaner at every phase. Watch for new tricks!','In co-op, touch your partner\'s floating battery to reboot them!','Duck under high attacks by holding Down.','The Bubble Shield chip blocks one hit and recharges.','Thermo Lance shreds bosses up close, if you dare to get near.'];
@@ -1269,21 +1277,21 @@ function pbul(p,x,y,ax,ay,o){const a=Math.atan2(ay,ax)+(o.spread?rnd(-o.spread,o
  pBullets.push({owner:p,x,y,vx:Math.cos(a)*o.spd,vy:Math.sin(a)*o.spd,life:o.life||1.3,dmg:o.dmg*(p.load.chip==='battery'?0.9:1),r:o.r||6,kind:o.kind,home:o.home||0,bounces:o.bounces||0,drag:o.drag||0,grow:o.grow||0,big:!!o.big,nosup:!!o.nosup,age:0});}
 const BLASTERS={
  zapper:{name:'Zapper',price:0,col:'#7ff7ff',cd:0.1,desc:'Fast, straight shots. Reliable at any range.',snd:[880,0.04,'square',0.02,600],fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:950,dmg:1,kind:'zap'});}},
- scatter:{name:'Scatter Coil',price:4,col:'#ffb347',cd:0.16,desc:'Three-way spread. Huge damage up close, but short range.',snd:[520,0.05,'square',0.025,300],fire(p,ax,ay,x,y){for(const o of[-0.2,0,0.2])pbul(p,x,y,ax,ay,{spd:820,dmg:0.75,kind:'scatter',life:0.34,off:o});}},
- seeker:{name:'Seeker',price:4,col:'#b48cff',cd:0.12,desc:'Shots curve toward the boss. Weaker, but they rarely miss.',snd:[1100,0.04,'triangle',0.03,900],fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:620,dmg:0.8,kind:'seek',life:2,home:4.5});}},
- ricochet:{name:'Ricochet',price:5,col:'#6be07b',cd:0.18,desc:'Heavy shots that bounce off the walls and floor twice.',snd:[300,0.06,'square',0.03,600],fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:720,dmg:1.6,kind:'rico',r:8,life:2.2,bounces:2});}},
- lance:{name:'Thermo Lance',price:6,col:'#ff6b3a',cd:0.045,desc:'A blazing short-range flame. Get close and melt them!',snd:null,fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:rnd(430,520),dmg:0.55,kind:'flame',r:8,life:0.26,drag:2.5,grow:30,spread:0.12});if(Math.random()<0.25)noise(0.05,0.03,2500);}}};
+ scatter:{name:'Scatter Coil',price:14,col:'#ffb347',cd:0.16,desc:'Three-way spread. Huge damage up close, but short range.',snd:[520,0.05,'square',0.025,300],fire(p,ax,ay,x,y){for(const o of[-0.2,0,0.2])pbul(p,x,y,ax,ay,{spd:820,dmg:0.75,kind:'scatter',life:0.34,off:o});}},
+ seeker:{name:'Seeker',price:18,col:'#b48cff',cd:0.12,desc:'Shots curve toward the boss. Weaker, but they rarely miss.',snd:[1100,0.04,'triangle',0.03,900],fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:620,dmg:0.8,kind:'seek',life:2,home:4.5});}},
+ ricochet:{name:'Ricochet',price:16,col:'#6be07b',cd:0.18,desc:'Heavy shots that bounce off the walls and floor twice.',snd:[300,0.06,'square',0.03,600],fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:720,dmg:1.6,kind:'rico',r:8,life:2.2,bounces:2});}},
+ lance:{name:'Thermo Lance',price:22,col:'#ff6b3a',cd:0.045,desc:'A blazing short-range flame. Get close and melt them!',snd:null,fire(p,ax,ay,x,y){pbul(p,x,y,ax,ay,{spd:rnd(430,520),dmg:0.55,kind:'flame',r:8,life:0.26,drag:2.5,grow:30,spread:0.12});if(Math.random()<0.25)noise(0.05,0.03,2500);}}};
 const CHIPS={
- battery:{name:'Spare Battery',price:3,desc:'+1 max battery (health), but your shots deal 10% less damage.'},
- boots:{name:'Spring Boots',price:4,desc:'Jump a second time in mid-air.'},
- ghost:{name:'Ghost Drive',price:4,desc:'Dashing makes you untouchable three times longer.'},
- shield:{name:'Bubble Shield',price:5,desc:'Blocks one hit. Recharges after 25 seconds.'},
- magnet:{name:'Magnet Core',price:4,desc:'Your super meter fills 50% faster.'},
- coolant:{name:'Coolant Loop',price:5,desc:'Getting hit blasts away nearby bullets and gives extra recovery time.'}};
+ battery:{name:'Spare Battery',price:16,desc:'+1 max battery (health), but your shots deal 10% less damage.'},
+ boots:{name:'Spring Boots',price:12,desc:'Jump a second time in mid-air.'},
+ ghost:{name:'Ghost Drive',price:12,desc:'Dashing makes you untouchable three times longer.'},
+ shield:{name:'Bubble Shield',price:20,desc:'Blocks one hit. Recharges after 25 seconds.'},
+ magnet:{name:'Magnet Core',price:14,desc:'Your super meter fills 50% faster.'},
+ coolant:{name:'Coolant Loop',price:18,desc:'Getting hit blasts away nearby bullets and gives extra recovery time.'}};
 const SUPERS={
  megablast:{name:'Mega Blast',price:0,desc:'A giant orb that plows through everything in its path.'},
- tesla:{name:'Tesla Field',price:6,desc:'3 seconds of invincibility inside a zapping aura that eats bullets.'},
- rockets:{name:'Rocket Barrage',price:6,desc:'Eight homing rockets that hunt down the boss.'}};
+ tesla:{name:'Tesla Field',price:22,desc:'3 seconds of invincibility inside a zapping aura that eats bullets.'},
+ rockets:{name:'Rocket Barrage',price:20,desc:'Eight homing rockets that hunt down the boss.'}};
 
 function makePlayer(i,ctl,load){const L=Object.assign({b1:'zapper',b2:'',chip:'',sup:'megablast'},load);
  if(!BLASTERS[L.b1])L.b1='zapper';if(L.b2&&!BLASTERS[L.b2])L.b2='';if(L.chip&&!CHIPS[L.chip])L.chip='';if(!SUPERS[L.sup])L.sup='megablast';
@@ -1574,15 +1582,15 @@ const Crash={enter(){this.t=0;this.sel=0;this.done=false;Music.play('crash');if(
 
 // ---------------------------------------------------------------- results (win) screen
 function computeResults(){const k=F.key,def=F.def,prev=SAVE.clear[k];
- if(k==='tutorial'){const first=!prev;const scrap=first?3:0;SAVE.scrap+=scrap;SAVE.clear.tutorial={grade:'-',time:F.time,diff:1};if(first)SAVE.flags.pending='tut';writeSave();return{tut:true,scrap,first};}
+ if(k==='tutorial'){const first=!prev;const scrap=first?ECON.tutorial:0;SAVE.scrap+=scrap;SAVE.clear.tutorial={grade:'-',time:F.time,diff:1};if(first)SAVE.flags.pending='tut';writeSave();return{tut:true,scrap,first};}
  const par=def.par*(players.length>1?1.15:1)*(F.diff===0?1.1:1);let s=0;if(F.time<=par)s+=2;else if(F.time<=par*1.4)s+=1;
  const hl=players.length>1?1:0;s+=F.hits<=hl?2:F.hits<=hl+1?1:0;
- const grade=GRADES[s],first=!prev,pgi=prev?GRADES.indexOf(prev.grade):-1;const scrap=first?def.reward+s:1+Math.max(0,s-pgi);
+ const grade=GRADES[s],first=!prev,pgi=prev?GRADES.indexOf(prev.grade):-1;const scrap=winScrap(k,F.diff,s,first?-1:pgi),gbonus=first?s*ECON.grade:Math.max(0,s-pgi)*ECON.grade;
  const best=first||s>pgi||(s===pgi&&F.time<prev.time);const od=(prev&&prev.od)||F.diff===2;
  SAVE.clear[k]=best?{grade,time:F.time,diff:F.diff,od}:Object.assign({},prev,{od});SAVE.scrap+=scrap;
  if(first&&def.cell)SAVE.flags.pending='cell'+cellCount();if(first&&def.ukey)SAVE.flags.pending='key'+keyCount();
  SAVE.flags.fought=1;writeSave();
- return{grade,s,time:F.time,hits:F.hits,supers:F.supers,scrap,first,best,cell:first&&def.cell,cells:cellCount(),ukey:first&&def.ukey,keys:keyCount(),final:first&&(k==='baron'||k==='motherboard')?k:''};}
+ return{grade,s,time:F.time,hits:F.hits,supers:F.supers,scrap,gbonus,first,best,cell:first&&def.cell,cells:cellCount(),ukey:first&&def.ukey,keys:keyCount(),final:first&&(k==='baron'||k==='motherboard')?k:''};}
 let dotsCv=null;
 function halftone(){if(dotsCv)return dotsCv;dotsCv=document.createElement('canvas');dotsCv.width=W;dotsCv.height=H;withCtx(dotsCv.getContext('2d'),()=>{const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffcf4a');g.addColorStop(1,'#ff8a3c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
  cx.fillStyle='rgba(255,79,123,0.35)';for(let y=0;y<H;y+=16)for(let x=(y/16)%2*8;x<W;x+=16){const r=2+5*(x/W)*(y/H);circle(x,y,r);cx.fill();}
@@ -1608,9 +1616,10 @@ const Results={enter(){this.r=computeResults();this.t=0;this.sel=0;this.done=fal
   const stat=(l,v,i)=>{txt(l,400,200+i*36,19,'#6b4fa0','left',false,BODY);txt(v,640,200+i*36,21,INK,'right',false);};
   stat('Time',`${r.time.toFixed(1)}s`,0);stat('Hits taken',String(r.hits),1);stat('Supers used',String(r.supers),2);stat('Difficulty',DIFFS[F.diff].name,3);
   drawScrap(410,346,13,gt);txt(`+${r.scrap} scrap`,432,347,22,'#c2185b','left',false);if(r.best&&!r.first)txt('NEW BEST!',640,347,18,'#2e8b57','right',false);
-  if(r.cell){const a=clamp((this.t-1.6)*3,0,1);cx.globalAlpha=a;rr(400,376,250,42,12);fs('#6be07b',3);drawCell(424,397,0.9,true);txt(`POWER CELL ${r.cells}/3 RECOVERED!`,535,398,15,INK,'center',false);cx.globalAlpha=1;}
+  if(r.cell){const a=clamp((this.t-1.6)*3,0,1);cx.globalAlpha=a;rr(394,376,262,42,12);fs('#6be07b',3);drawCell(418,397,0.9,true);txt(`POWER CELL ${r.cells}/3 RECOVERED!`,540,398,14,INK,'center',false);cx.globalAlpha=1;}
   if(r.ukey){const a=clamp((this.t-1.6)*3,0,1);cx.globalAlpha=a;rr(394,376,262,42,12);fs('#7ff7ff',3);drawKeyIcon(418,397,0.8,true);txt(`UPLINK KEY ${r.keys}/2 RECOVERED!`,540,398,14,INK,'center',false);cx.globalAlpha=1;}
-  const st=clamp((this.t-0.7)/0.45,0,1),sc=lerp(3,1,easeOut(st));if(st>0){cx.save();cx.translate(762,290);cx.scale(sc,sc);cx.rotate(-0.15);circle(0,0,70);fs(r.grade==='S'?'#ffe14a':'#ff4f7b',6);circle(0,0,56);cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();txt(r.grade,0,4,r.grade.length>1?54:66,'#fff');txt('GRADE',0,-44,13,'#fff','center',false,BODY);cx.restore();}
+  const st=clamp((this.t-0.7)/0.45,0,1),sc=lerp(3,1,easeOut(st));if(st>0){cx.save();cx.translate(762,290);cx.scale(sc,sc);cx.rotate(-0.15);circle(0,0,70);fs(r.grade==='S'?'#ffe14a':'#ff4f7b',6);circle(0,0,56);cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();txt(r.grade,0,4,r.grade.length>1?54:66,'#fff');txt('GRADE',0,-44,13,'#fff','center',false,BODY);cx.restore();
+   if(st>=1&&r.gbonus>0){cx.globalAlpha=clamp((this.t-1.2)*3,0,1);txt(`Grade bonus +${r.gbonus}`,762,384,16,'#2e8b57','center',false,BODY);cx.globalAlpha=1;}}
   if(this.t>1.4){const opts=r.final==='baron'?['CONTINUE STORY']:r.final?['THE FINALE']:['CONTINUE','REMATCH'];opts.forEach((o,i)=>{const on=this.sel===i,bw=r.final?250:200,bx=W/2-(opts.length*bw+(opts.length-1)*30)/2+i*(bw+30);rr(bx,450,bw,48,14);fs(on?'#3fa9f5':'#fff4d6',4);txt(o,bx+bw/2,474,21,on?'#fff':INK,'center',on);});}}};
 
 // ======================================================================
@@ -1790,9 +1799,8 @@ const MAPS={};
 let CM=null,BLD=[],NPCS=[],SCRAPS=[],LAMPS=[],SCRAP_T=[];
 function prepMap(d){for(const n of d.npcs){n.x=n.tx*TS;n.y=n.ty*TS;}
  for(const b of d.bld){b.x=b.tx*TS;b.y=b.ty*TS;b.w=b.tw*TS;b.h=b.th*TS;if(b.door)b.dr={x:b.door[0]*TS,y:b.door[1]*TS,w:b.door[2]*TS,h:b.door[3]*TS};}
- d.scraps=d.scrapT.map((s,i)=>({id:d.sid+i,x:s[0]*TS+TS/2,y:s[1]*TS+TS/2+6}));d.lamps=d.lamps||[];MAPS[d.id]=d;return d;}
+ d.scraps=[];d.lamps=d.lamps||[];MAPS[d.id]=d;return d;}
 function useMap(id){CM=MAPS[id]||MAPS.valley;MW=CM.w;MH=CM.h;WPX=MW*TS;HPX=MH*TS;BLD=CM.bld;NPCS=CM.npcs;SCRAPS=CM.scraps;LAMPS=CM.lamps;SCRAP_T=CM.scrapT;}
-const allScraps=()=>Object.values(MAPS).reduce((n,m)=>n+m.scraps.length,0);
 const NAMES={grandpa:'Grandpa Gizmo',mayor:'Mayor Meter',kid:'Wrench Kid',fizz:'Fizz',tick:'Old Tick',ferry:'Lumen',sprocket:'Sprocket',bolt:'Bolt',rivet:'Rivet',baron:'Baron Blackout',
  salt:'Old Salt',coco:'Coco',pinch:'Pinch',pengo:'Pengo',plow:'Plowie',fisher:'Granny Floe',mother:'Motherboard'};
 function genValley(){const m=[];for(let y=0;y<MH;y++)m.push(new Array(MW).fill('.'));
@@ -1923,19 +1931,21 @@ function npcTalk(id){const c=cellCount(),won=!!SAVE.clear.baron,first=!SAVE.talk
  case'grandpa':
   if(SAVE.clear.motherboard)return{lines:[L('grandpa',"You saved the whole world, kids! Every island is shining."),L('grandpa','If you want a real challenge, try beating the bosses again on Overdrive. I hear an S rank is mighty hard to get!')]};
   if(won){const k=keyCount();return{lines:[L('grandpa',k<2?`Motherboard's citadel needs two Uplink Keys to reach. You have ${k} of 2. Lumen's ferry is at the dock past the shore path.`:'Both Uplink Keys! The Sky Lift on Glacier Isle will carry you up to the Cloud Citadel. Pull her plug, kids!')]};}
-  if(first)return{gift:3,lines:[L('grandpa','There you are! Baron Blackout cracked the Grand Battery into three Power Cells, and his goons are guarding them.'),L('grandpa',"If you're new to blasting, practice in the Training Yard just south of here."),L('grandpa',"Oh, and take this scrap I found in my toolbox. Sprocket's shop is just down the road!")]};
+  if(first)return{gift:ECON.gifts.grandpa,lines:[L('grandpa','There you are! Baron Blackout cracked the Grand Battery into three Power Cells, and his goons are guarding them.'),L('grandpa',"If you're new to blasting, practice in the Training Yard just south of here."),L('grandpa',"Oh, and take this scrap I found in my toolbox. Sprocket's shop is just down the road!")]};
   if(c===0)return{lines:[L('grandpa',"Rustjaw's Junkyard is up the north road. Madame Megavolt's Power Plant is east, across the river bridge.")]};
   if(c<3)return{lines:[L('grandpa',`${c} Power Cell${c>1?'s':''} down, ${3-c} to go! The Clock Tower is past the gate north of the Power Plant.`)]};
   return{lines:[L('grandpa','All three cells! The bridge to Blackout Tower is lit up, southeast across the lake. Go end this, kids!')]};
  case'mayor':
   if(SAVE.clear.baron)return{lines:[L('mayor','Islands, citadels, killer crabs... Mayors do not get paid enough for this. Good luck out there, heroes!')]};
   if(SAVE.clear.rustjaw)return{lines:[L('mayor','You flattened Rustjaw?! I hereby declare today Bolt Day! ...And Rivet Day! Two holidays! Budget permitting.')]};
-  return{gift:first?2:0,lines:[L('mayor',"Welcome, citizens! I'd give a speech, but my battery is at two percent."),L('mayor','A tip about Rustjaw: when his hammer arm rises, a shockwave is coming. Jump over it!'),...(first?[L('mayor','Here, a little civic scrap for the cause. Spend it wisely!')]:[])]};
- case'kid':{const n=Object.keys(SAVE.got).length;
-  const N=allScraps();if(n>=N)return{lines:[L('kid',`You found ALL ${N} hidden scrap piles?! You're officially a legend.`)]};
-  return{lines:[L('kid',"Psst! There's scrap hidden all over: behind trees, by the river, deep in the junkyard... I hear the islands have some too!"),L('kid',`You've found ${n} of ${N}. Each pile is worth 2 scrap!`)]};}
+  return{gift:first?ECON.gifts.mayor:0,lines:[L('mayor',"Welcome, citizens! I'd give a speech, but my battery is at two percent."),L('mayor','A tip about Rustjaw: when his hammer arm rises, a shockwave is coming. Jump over it!'),...(first?[L('mayor','Here, a little civic scrap for the cause. Spend it wisely!')]:[])]};
+ case'kid':
+  return{gift:first?ECON.gifts.kid:0,lines:[L('kid',"Psst! Want to know how to get rich? Beat bosses! Every boss drops a big pile of scrap the first time."),
+   L('kid','Win fast and get hit less for a better grade. Better grades mean BONUS scrap! And Overdrive pays the most.'),
+   L('kid','Already beat a boss? Rematch it! You get scrap every time, and extra if you beat your best grade.'),
+   ...(first?[L('kid','Here, I found this scrap in the junkyard. Sprocket\'s shop is right down the road!')]:[])]};
  case'fizz':
-  return{gift:first?2:0,lines:[L('fizz','Bzzt! Ice-cold coolant? ...No? Fine.'),L('fizz','Madame Megavolt loves the spotlight. When a glowing column flashes on the floor, MOVE. Lightning is coming!'),...(first?[L('fizz','Here, you can have the coins stuck in my slot. Er, scrap.')]:[])]};
+  return{gift:first?ECON.gifts.fizz:0,lines:[L('fizz','Bzzt! Ice-cold coolant? ...No? Fine.'),L('fizz','Madame Megavolt loves the spotlight. When a glowing column flashes on the floor, MOVE. Lightning is coming!'),...(first?[L('fizz','Here, you can have the coins stuck in my slot. Er, scrap.')]:[])]};
  case'tick':
   if(c<1)return{lines:[L('tick','Tick... tock... The gate behind me runs on town power.'),L('tick','Win back any Power Cell and it will open. Then the Clock Tower awaits.')]};
   return{lines:[L('tick','The gate is open. Mind the Overclock: when a red wedge sweeps out from his face, get to the OTHER side!')]};
@@ -1950,7 +1960,7 @@ const PENDING={
  ferry:[{who:'ferry',name:'Lumen (radio)',text:'With the power back on, my ferry is running again! Meet me at the dock south of the Lakeshore path.'}],
  key1:[{who:'grandpa',name:'Grandpa (radio)',text:'One Uplink Key! Lumen says the ferry can reach Glacier Isle now. Bundle up!'}],
  key2:[{who:'grandpa',name:'Grandpa (radio)',text:'Both Uplink Keys! The Sky Lift on Glacier Isle is powering up. Ride it to the Cloud Citadel and pull the plug on Motherboard!'}],
- tut:[{who:'grandpa',name:'Grandpa (radio)',text:'Nice moves out there! Now go win back those Power Cells. Rustjaw is up north, Megavolt is east across the river.'}],
+ tut:[{who:'grandpa',name:'Grandpa (radio)',text:'Nice moves out there! You earned some scrap, so pop into Sprocket\'s Spare Parts shop and pick out an upgrade.'},{who:'grandpa',name:'Grandpa (radio)',text:'Then go win back those Power Cells. Rustjaw is up north, Megavolt is east across the river.'}],
  cell1:[{who:'grandpa',name:'Grandpa (radio)',text:'Ha! The first Power Cell is home! That is enough juice to open the gate to the Clock Tower.'},{who:'grandpa',name:'Grandpa (radio)',text:'Look at those windows glow! Keep it up, kids!'}],
  cell2:[{who:'grandpa',name:'Grandpa (radio)',text:"Two Power Cells! The street lamps are back on. One more and we can reach that Baron!"}],
  cell3:[{who:'grandpa',name:'Grandpa (radio)',text:"That's all three! Look southeast: the bridge to Blackout Tower is powering up!"},{who:'grandpa',name:'Grandpa (radio)',text:'Stock up at Sprocket\'s, then go show that Baron who really runs this town!'}]};
@@ -2050,7 +2060,6 @@ const World={ps:[],cam:{x:0,y:0},inited:false,cool:0,card:null,menu:null,ferry:n
   if(!SAVE.flags.walked&&this.walkD>320){SAVE.flags.walked=1;writeSave();}
   const t=this.camTarget();this.cam.x+=(t.x-this.cam.x)*Math.min(1,dt*6);this.cam.y+=(t.y-this.cam.y)*Math.min(1,dt*6);
   const rg=regionAt(this.ps[0].x,this.ps[0].y);if(rg!==this.region){this.region=rg;this.regionT=2.4;}
-  for(const s of SCRAPS){if(SAVE.got[s.id])continue;for(const p of this.ps){if(Math.hypot(p.x-s.x,p.y-(s.y-6))<26){SAVE.got[s.id]=1;SAVE.scrap+=2;writeSave();sfx(988,0.08,'square',0.06);setTimeout(()=>sfx(1480,0.14,'square',0.06),80);burst(s.x,s.y-12,16,'#ffcf4a',200,0.6,4,300);floatText('+2 SCRAP',s.x,s.y-30,18,'#ffe14a',1.2);this.toast(`Hidden scrap found! (${Object.keys(SAVE.got).length}/${allScraps()})`);break;}}}
   this.prompt=this.findPrompt();
   if(this.prompt&&this.cool<=0){const pi=this.prompt.pi;const c=CTL[pi]||CTL[0];if(c.hit('jump'))this.interact(this.prompt);}},
  findPrompt(){for(let i=0;i<this.ps.length;i++){const p=this.ps[i];
@@ -2105,7 +2114,6 @@ const World={ps:[],cam:{x:0,y:0},inited:false,cool:0,card:null,menu:null,ferry:n
   const pow=CM.id!=='valley'||cellCount()>=2||!!SAVE.clear.baron;
   for(const l of LAMPS){const lx=l[0]*TS,ly=l[1]*TS;if(lx>vx0&&lx<vx1&&ly>vy0&&ly<vy1)items.push({y:ly,d:()=>{line(lx,ly,lx,ly-40,5,'#3a3346');circle(lx,ly-44,7);fs(pow?'#fff2a8':'#6b6080',3);if(pow)glow(lx,ly-44,70,'rgba(255,230,140,0.55)');}});}
   for(const n of NPCS)if(n.x>vx0&&n.x<vx1&&n.y>vy0&&n.y<vy1)items.push({y:n.y,d:()=>{cx.fillStyle='rgba(0,0,0,0.2)';cx.beginPath();cx.ellipse(n.x,n.y,16,5,0,0,TAU);cx.fill();drawNPC(n.type,n.x,n.y,{seed:n.x*0.01,flip:this.ps[0]&&this.ps[0].x<n.x});if(n.type==='ferry'){const a=Math.sin(gt*1.5)*0.6;glow(n.x,n.y-79,60,'rgba(255,240,150,0.5)');}}});
-  for(const s of SCRAPS)if(!SAVE.got[s.id])items.push({y:s.y,d:()=>{const b=Math.sin(gt*3+s.x)*3;cx.fillStyle='rgba(0,0,0,0.2)';cx.beginPath();cx.ellipse(s.x,s.y,10,4,0,0,TAU);cx.fill();drawScrap(s.x,s.y-14+b,10,gt*2);glow(s.x,s.y-14,40,'rgba(255,210,80,0.5)');if(Math.random()<0.02)burst(s.x,s.y-14,2,'#fff',60,0.4,2,0);}});
   for(let i=0;i<this.ps.length;i++){const p=this.ps[i];items.push({y:p.y,d:()=>{cx.fillStyle='rgba(0,0,0,0.25)';cx.beginPath();cx.ellipse(p.x,p.y,13,5,0,0,TAU);cx.fill();
    drawBot(i?'rivet':'bolt',p.x,p.y+2,p.face,{scale:0.78,noGun:true,run:p.mv?Math.sin(p.walk*14):0});glow(p.x,p.y-20,60,i?'rgba(80,240,190,0.45)':'rgba(120,200,255,0.45)');}});}
   items.sort((a,b)=>a.y-b.y);for(const it of items)it.d();
@@ -2142,7 +2150,13 @@ const World={ps:[],cam:{x:0,y:0},inited:false,cool:0,card:null,menu:null,ferry:n
   const b=bossPreview(k);txt(tut?'TRAINING YARD':b.name,x+316,y+56,tut?34:32,'#ff4f7b','left');txt(tut?'Learn every move in a safe spot':b.sub,x+318,y+92,17,INK,'left',false,BODY);
   if(def.say){const L=wrap(`"${def.say}"`,350,16);L.forEach((l,i)=>txt(l,x+318,y+128+i*22,16,'#6b4fa0','left',false,BODY));}
   else{const L=wrap('Practice moving, jumping, dashing, aiming and supers on Punchy, a bot who loves getting hit.',350,16);L.forEach((l,i)=>txt(l,x+318,y+128+i*22,16,'#6b4fa0','left',false,BODY));}
-  const best=SAVE.clear[k];txt(best?(tut?'Completed!':`Best: ${best.grade}  ·  ${best.time.toFixed(1)}s  ·  ${DIFFS[best.diff].name}`):(def.rtxt||(def.cell?'Reward: a Power Cell + scrap':tut?'Reward: 3 scrap':'Reward: the fate of Sprocketville')),x+318,y+204,16,best?'#2e8b57':'#8a6a2a','left',false,BODY);
+  const best=SAVE.clear[k];let l1,l2='';
+  if(tut)l1=best?'Completed!':`Reward: ${ECON.tutorial} scrap`;
+  else if(best){l1=`Best: ${best.grade}  ·  ${best.time.toFixed(1)}s  ·  ${DIFFS[best.diff].name}`;const pg=GRADES.indexOf(best.grade),rm=winScrap(k,c.diff,pg,pg);
+   l2=pg>=GRADES.length-1?`Rematch reward: ${rm} scrap`:`Rematch reward: ${rm} scrap, more if you beat your ${best.grade}`;}
+  else{const[lo,hi]=rewardRange(k,c.diff);l1=`Reward: ${def.cell?'a Power Cell':def.ukey?'an Uplink Key':k==='baron'?'the fate of Sprocketville':'the fate of the whole world'}`;
+   l2=`+ ${lo} to ${hi} scrap (a better grade pays more)`;}
+  txt(l1,x+318,y+204,16,best?'#2e8b57':'#8a6a2a','left',false,BODY);if(l2)txt(l2,x+318,y+226,14,'#8a6a2a','left',false,BODY);
   let ry=y+248;const rows=tut?['go','back']:['diff','go','back'];
   rows.forEach((r,i)=>{const on=c.sel===i;const bx=x+316,bw=354,bh=36,by=ry+i*44;rr(bx,by,bw,bh,12);fs(on?'#ffe14a':'#efe2c0',3);
    if(r==='diff'){tri(bx+20,by+18,8,'left');fs(INK,0);tri(bx+bw-20,by+18,8,'right');fs(INK,0);txt(`Difficulty: ${DIFFS[c.diff].name}`,bx+bw/2,by+18,18,INK,'center',false);}
@@ -2309,14 +2323,14 @@ Object.assign(PORTRAIT,{salt:[48,108,1.05],coco:[44,100,1.15],pinch:[48,84,1.8],
 // ---------------------------------------------------------------- island dialog
 Object.assign(ISL_TALK,{
  salt:(first,L)=>SAVE.clear.shellshock?{lines:[L('salt','Ye cracked that crab! The fish be dancin\' again, and so be I.')]}:
-  {gift:first?2:0,lines:[L('salt',"Ahoy, a pair o' landlubbing tin cans! Name's Old Salt."),L('salt','Shellshock moved into that sunken sub on the east beach. When his big claw pulls back, JUMP over the snap!'),...(first?[L('salt','Here, some scrap I fished out o\' the tide.')]:[])]},
- coco:(first,L)=>({gift:first?2:0,lines:[L('coco','Duuude. The waves have been gnarly ever since that crab showed up.'),L('coco','Pro tip: when the sand starts rumbling, the crab is about to pop up right there. Bail, dude!'),...(first?[L('coco','Take this scrap, I found it surfing. Stay rad!')]:[])]}),
+  {gift:first?ECON.gifts.salt:0,lines:[L('salt',"Ahoy, a pair o' landlubbing tin cans! Name's Old Salt."),L('salt','Shellshock moved into that sunken sub on the east beach. When his big claw pulls back, JUMP over the snap!'),...(first?[L('salt','Here, some scrap I fished out o\' the tide.')]:[])]},
+ coco:(first,L)=>({gift:first?ECON.gifts.coco:0,lines:[L('coco','Duuude. The waves have been gnarly ever since that crab showed up.'),L('coco','Pro tip: when the sand starts rumbling, the crab is about to pop up right there. Bail, dude!'),...(first?[L('coco','Take this scrap, I found it surfing. Stay rad!')]:[])]}),
  pinch:(first,L)=>SAVE.clear.shellshock?{lines:[L('pinch','Uncle Shellshock says sorry. He\'s taking up knitting now. With his claws. It\'s going badly.')]}:
   {lines:[L('pinch','Eep! Are you here to fight Shellshock? He\'s my uncle... and he is SO grumpy.'),L('pinch','He hides torpedoes in his shell. When the periscope pops up, a torpedo zooms across at that height!')]},
- pengo:(first,L)=>({gift:first?2:0,lines:[L('pengo','Welcome to Glacier Isle! Waddle carefully, the lake is slippery.'),L('pengo','Frostbyte lives in the Ice Factory up north. When he takes a deep breath, a blizzard is coming. Push against the wind!'),...(first?[L('pengo','Here, have some scrap. It was frozen in an ice cube.')]:[])]}),
+ pengo:(first,L)=>({gift:first?ECON.gifts.pengo:0,lines:[L('pengo','Welcome to Glacier Isle! Waddle carefully, the lake is slippery.'),L('pengo','Frostbyte lives in the Ice Factory up north. When he takes a deep breath, a blizzard is coming. Push against the wind!'),...(first?[L('pengo','Here, have some scrap. It was frozen in an ice cube.')]:[])]}),
  plow:(first,L)=>SAVE.clear.frostbyte?{lines:[L('plow','Beep! The roads are clear and so are the skies! Thanks, heroes!')]}:
   {lines:[L('plow','Beep! I clear the roads and Frostbyte keeps freezing them again!'),L('plow','His giant ice hands slam down where their shadows are. Never stand in a shadow!')]},
- fisher:(first,L)=>({gift:first?3:0,lines:[L('fisher','Shh, the fish are biting. ...Oh! You must be the young bots everyone is talking about.'),L('fisher','That Sky Lift up north goes all the way to Motherboard\'s citadel. It only runs with both Uplink Keys.'),...(first?[L('fisher','Take this scrap, dearies. I only need fish.')]:[])]})});
+ fisher:(first,L)=>({gift:first?ECON.gifts.fisher:0,lines:[L('fisher','Shh, the fish are biting. ...Oh! You must be the young bots everyone is talking about.'),L('fisher','That Sky Lift up north goes all the way to Motherboard\'s citadel. It only runs with both Uplink Keys.'),...(first?[L('fisher','Take this scrap, dearies. I only need fish.')]:[])]})});
 
 // ---------------------------------------------------------------- uplink key icon
 function drawKeyIcon(x,y,s=1,on=true){cx.save();cx.translate(x,y);cx.scale(s,s);const c=on?'#7ff7ff':'#3a3346';
@@ -2366,7 +2380,8 @@ const Title={sel:0,t:0,pop:null,enter(){this.t=0;this.sel=0;this.pop=null;if(PRA
 // ---------------------------------------------------------------- save files
 function pctDone(s){let p=0;if(s.clear.tutorial)p+=4;p+=cellCount(s)*9;if(s.clear.baron)p+=12;if(s.clear.shellshock)p+=10;if(s.clear.frostbyte)p+=10;if(s.clear.motherboard)p+=15;
  const items=[...Object.keys(BLASTERS),...Object.keys(CHIPS),...Object.keys(SUPERS)].filter(k=>k!=='zapper'&&k!=='megablast');
- p+=12*items.filter(k=>s.owned[k]).length/items.length;p+=10*Object.keys(s.got).length/allScraps();return Math.min(100,Math.round(p));}
+ p+=22*items.filter(k=>s.owned[k]).length/items.length;return Math.min(100,Math.round(p));}
+const SHOP_ITEMS=()=>[...Object.keys(BLASTERS),...Object.keys(CHIPS),...Object.keys(SUPERS)].filter(k=>k!=='zapper'&&k!=='megablast');
 const Files={sel:0,pop:null,data:[],enter(){this.sel=SLOT||0;this.pop=null;this.data=[0,1,2].map(readSlot);Music.play('title');},
  update(){if(this.pop){const P=this.pop,n=P.opts.length;if(MI.up()||MI.left()){P.sel=(P.sel+n-1)%n;blip();}if(MI.down()||MI.right()){P.sel=(P.sel+1)%n;blip();}if(MI.back()){this.pop=null;tock();return;}if(MI.ok()){tock();P.act(P.sel);}return;}
   if(MI.left()||MI.up()){this.sel=(this.sel+2)%3;blip();}if(MI.right()||MI.down()){this.sel=(this.sel+1)%3;blip();}
@@ -2481,7 +2496,7 @@ const Credits={t:0,enter(){this.t=0;Music.play('ending');SAVE.flags.won=true;wri
   drawComic('THE END',W/2,86,64,'#ffe14a','#ff4f7b',-0.04,backOut(this.t*2));
   cx.globalAlpha=a(0.6);txt('Thanks for playing BOLT BRAWL!',W/2,178,28,'#fff');cx.globalAlpha=1;
   cx.globalAlpha=a(1.0);panel(W/2-300,204,600,150,'rgba(36,26,74,0.9)',4);
-  txt(`Time played: ${fmtTime(SAVE.time)}   ·   Hidden scrap: ${Object.keys(SAVE.got).length}/${allScraps()}`,W/2,230,17,'#cfc6ff','center',false,BODY);
+  txt(`Time played: ${fmtTime(SAVE.time)}   ·   Upgrades: ${SHOP_ITEMS().filter(k=>SAVE.owned[k]).length}/${SHOP_ITEMS().length}`,W/2,230,17,'#cfc6ff','center',false,BODY);
   CREDIT_BOSSES.forEach(([k,n],i)=>{const bx=W/2-255+i*85,c=SAVE.clear[k],g=c?c.grade:'-';circle(bx,290,25);fs(g==='S'?'#ffe14a':c?'#ff4f7b':'#3a3346',3);txt(g,bx,292,g.length>1?18:22,'#fff','center',false);txt(n,bx,334,12,'#cfc6ff','center',false,BODY);});cx.globalAlpha=1;
   cx.globalAlpha=a(1.5);txt('Free play unlocked: rematch any boss from the map.',W/2,382,18,'#ffe14a','center',true,BODY);txt('Can you get an S rank on Overdrive?',W/2,408,18,'#ff8fb0','center',true,BODY);cx.globalAlpha=1;
   const j=k=>Math.abs(Math.sin(gt*5+k))*14;drawBot('bolt',150,H-20-j(0),1,{scale:1.8,noGun:true,run:Math.sin(gt*8)});drawBot('rivet',W-150,H-20-j(1),-1,{scale:1.8,noGun:true,run:Math.sin(gt*8+1)});
@@ -2491,23 +2506,29 @@ const CREDIT_BOSSES=[['rustjaw','Rustjaw'],['megavolt','Megavolt'],['overclock',
 
 // ---------------------------------------------------------------- shop
 const Shop={tab:0,sel:0,msg:'',msgT:0,
- enter(){this.tab=0;this.sel=0;this.say(pick(['Welcome, welcome! Finest spare parts in the valley!','Scrap in, upgrades out. That is the Sprocket promise!','Back again? I knew you had good taste.']));Music.play('shop');parts=[];floats=[];},
+ enter(a){this.lead=null;parts=[];floats=[];Music.play('shop');
+  if(a&&a.ret){this.say(a.equipped?'Looking sharp! You can change your gear any time from the menu (Esc) or at Grandpa\'s Workbench.':'No rush! You can equip it later from the menu (Esc) or at Grandpa\'s Workbench.');return;}
+  this.tab=0;this.sel=0;this.say(pick(['Welcome, welcome! Finest spare parts in the valley!','Scrap in, upgrades out. That is the Sprocket promise!','Back again? I knew you had good taste.']));},
  tabs:['BLASTERS','CHIPS','SUPERS'],
  items(){return[Object.keys(BLASTERS).filter(k=>k!=='zapper'),Object.keys(CHIPS),Object.keys(SUPERS).filter(k=>k!=='megablast')][this.tab];},
  def(k){return BLASTERS[k]||CHIPS[k]||SUPERS[k];},
  say(m){this.msg=m;this.msgT=7;},
  update(dt){this.msgT-=dt;updParts(dt);const it=this.items();
+  // after your very first purchase, Sprocket walks you over to your loadout to equip it
+  if(this.lead){const L=this.lead;L.t+=dt;if(L.t>0.6&&MI.ok())L.t=Math.max(L.t,1.5);if(L.t>=1.9&&!L.gone){L.gone=true;Shutter.go(()=>go('equip',{back:'shop',guide:L.k}));}return;}
   if(MI.left()){this.tab=(this.tab+2)%3;this.sel=0;blip();}if(MI.right()){this.tab=(this.tab+1)%3;this.sel=0;blip();}
   if(MI.up()){this.sel=(this.sel+it.length-1)%it.length;blip();}if(MI.down()){this.sel=(this.sel+1)%it.length;blip();}
   if(MI.back()){Shutter.go(()=>go('world'));return;}
   if(MI.ok()){const k=it[this.sel],d=this.def(k);
    if(SAVE.owned[k]){this.say('You already own that! Equip it from the menu (Esc) or at Grandpa\'s Workbench.');tock();}
-   else if(SAVE.scrap>=d.price){SAVE.scrap-=d.price;SAVE.owned[k]=1;writeSave();this.say(pick(['Pleasure doing business! Don\'t forget to equip it.','Ooh, good choice. That one packs a punch!','Sold! Equip it from the menu before your next fight.']));
+   else if(SAVE.scrap>=d.price){SAVE.scrap-=d.price;SAVE.owned[k]=1;const firstBuy=!SAVE.flags.equipTut;if(firstBuy)SAVE.flags.equipTut=1;writeSave();
+    if(firstBuy){this.say(`Your very first upgrade! A new ${d.name} isn't much use in a box, though. Follow me, I'll show you how to equip it!`);this.lead={k,t:0};}
+    else this.say(pick(['Pleasure doing business! Don\'t forget to equip it.','Ooh, good choice. That one packs a punch!','Sold! Equip it from the menu before your next fight.']));
     sfx(988,0.08,'square',0.06);setTimeout(()=>sfx(1318,0.16,'square',0.06),90);burst(250,158+this.sel*66,24,'#ffe14a',260,0.6,5,200);}
-   else{this.say(`That one costs ${d.price}. You need ${d.price-SAVE.scrap} more scrap. Try exploring the valley!`);sfx(150,0.2,'square',0.06,100);}}},
+   else{this.say(`That one costs ${d.price}. You need ${d.price-SAVE.scrap} more scrap. Beat bosses to earn more, and rematch them for a better grade!`);sfx(150,0.2,'square',0.06,100);}}},
  draw(){cx.fillStyle='#8a5a3c';cx.fillRect(0,0,W,H);for(let x=0;x<W;x+=48){cx.fillStyle=x%96?'#94623f':'#82543a';cx.fillRect(x,0,48,H);}
   cx.fillStyle='#5a3a22';cx.fillRect(560,96,380,14);['zapper','battery','tesla','magnet','scatter'].forEach((k,i)=>drawItemIcon(k,600+i*72,76,0.9));
-  drawNPC('sprocket',790,470,{scale:2.0});rr(520,410,440,130,10);fs('#6a3f22',5);cx.fillStyle='#7a4a2a';cx.fillRect(526,416,428,20);
+  {const L=this.lead,w=L?clamp((L.t-0.9)/1.0,0,1):0;drawNPC('sprocket',790+w*w*260,470-(w>0?Math.abs(Math.sin(L.t*11))*10:0),{scale:2.0});}rr(520,410,440,130,10);fs('#6a3f22',5);cx.fillStyle='#7a4a2a';cx.fillRect(526,416,428,20);
   ['boots','rockets','lance'].forEach((k,i)=>drawItemIcon(k,580+i*56,396,0.9));
   panel(20,20,500,500,'rgba(36,26,74,0.94)',5);
   this.tabs.forEach((tb,i)=>{const on=this.tab===i,x=36+i*160;rr(x,34,150,36,12);fs(on?'#ffe14a':'#3a2f6a',3);txt(tb,x+75,53,18,on?INK:'#cfc6ff','center',false);});
@@ -2522,13 +2543,18 @@ const Shop={tab:0,sel:0,msg:'',msgT:0,
   txt('←/→ tabs  ·  Enter buy  ·  Esc leave',270,H-8,13,'#fff','center',true,BODY);}};
 
 // ---------------------------------------------------------------- equip / loadout
-const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel=0;if(sceneName!=='fight')Music.play('shop');},
+const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel=0;if(sceneName!=='fight')Music.play('shop');
+  this.guide=null;const k=a&&a.guide;if(k){const slot=BLASTERS[k]?'b1':CHIPS[k]?'chip':'sup';this.guide={k,slot,t:0,done:false};this.sel=this.rows().findIndex(r=>r.i===0&&r.s===slot);}},
+ leave(){const g=this.guide;go(this.back,this.back==='shop'?{ret:true,equipped:!!(g&&g.done)}:undefined);},
  slots:['b1','b2','chip','sup'],slotName:{b1:'Blaster 1',b2:'Blaster 2',chip:'Chip',sup:'Super'},
  rows(){const r=[];for(let i=0;i<SAVE.players;i++)for(const s of this.slots)r.push({i,s});r.push({done:true});return r;},
  opts(s,L){const own=o=>Object.keys(o).filter(k=>SAVE.owned[k]);if(s==='b1')return own(BLASTERS).filter(k=>k!==L.b2);if(s==='b2')return['',...own(BLASTERS).filter(k=>k!==L.b1)];if(s==='chip')return['',...own(CHIPS)];return own(SUPERS);},
- update(){const rows=this.rows(),n=rows.length;if(MI.up()){this.sel=(this.sel+n-1)%n;blip();}if(MI.down()){this.sel=(this.sel+1)%n;blip();}
-  if(MI.back()){go(this.back);return;}const r=rows[this.sel];
-  if(r.done){if(MI.ok()){tock();go(this.back);}return;}
+ update(dt){const rows=this.rows(),n=rows.length,g=this.guide;
+  if(g){g.t+=dt;if(!g.done&&SAVE.load[0][g.slot]===g.k){g.done=true;g.dt=0;sfx(988,0.08,'square',0.06);setTimeout(()=>sfx(1318,0.16,'square',0.06),90);}
+   if(g.done){g.dt+=dt;if(g.dt>=0.7&&!g.moved){g.moved=true;this.sel=n-1;}}}
+  if(MI.up()){this.sel=(this.sel+n-1)%n;blip();}if(MI.down()){this.sel=(this.sel+1)%n;blip();}
+  if(MI.back()){this.leave();return;}const r=rows[this.sel];
+  if(r.done){if(MI.ok()){tock();this.leave();}return;}
   const L=SAVE.load[r.i],d=MI.left()?-1:(MI.right()||MI.ok())?1:0;if(d){const o=this.opts(r.s,L);if(o.length>1){let ix=o.indexOf(L[r.s]||'');ix=(ix+d+o.length)%o.length;L[r.s]=o[ix];writeSave();blip();}else tock();}},
  itemDef(k){return BLASTERS[k]||CHIPS[k]||SUPERS[k];},
  draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);for(let i=0;i<20;i++){gearPath((i*173)%W,(i*91)%H,30+(i%3)*14,8,gt*0.2*(i%2?1:-1));cx.fillStyle='rgba(255,255,255,0.04)';cx.fill();}
@@ -2541,7 +2567,21 @@ const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel
   const r=rows[this.sel];let desc='Done: back to the game.';if(!r.done){const k=SAVE.load[r.i][r.s];desc=k?this.itemDef(k).desc:(r.s==='b2'?'Equip a second blaster to swap between them mid-fight.':'No chip equipped. Buy chips at Sprocket\'s shop.');}
   rr(40,418,880,56,14);fs('#1f1840',3);txt(desc,W/2,446,16,'#fff','center',false,BODY);
   const on=!!r.done;rr(W/2-90,484,180,40,14);fs(on?'#ffe14a':'#3a2f6a',3);txt('DONE',W/2,504,20,on?INK:'#fff','center',false);
-  txt('↑/↓ choose  ·  ←/→ change',W-20,H-12,12,'#9a90c0','right',false,BODY);}};
+  txt('↑/↓ choose  ·  ←/→ change',W-20,H-12,12,'#9a90c0','right',false,BODY);
+  if(this.guide)this.drawGuide();},
+ // Sprocket stands beside your loadout, points at where the new part goes, and talks you through equipping it
+ drawGuide(){const g=this.guide,d=this.itemDef(g.k),two=SAVE.players>1,rows=this.rows(),ri=rows.findIndex(r=>r.i===0&&r.s===g.slot),j=this.slots.indexOf(g.slot);
+  const px=two?40:200,pw=two?430:560,tx=g.done?W/2+96:px+pw-14,ty=g.done?504:98+j*74+31,bob=Math.abs(Math.sin(gt*6))*8;
+  const arrow=()=>{cx.save();cx.translate(tx+bob,ty);rr(14,-8,26,16,5);fs('#ffe14a',3);tri(4,0,18,'left');fs('#ffe14a',3);cx.restore();};
+  const msg=g.done?`Looking sharp! Your ${d.name} is ready for battle.${two?' Rivet can equip one too!':''} Now press Enter on DONE.`
+   :`This is your loadout! Your new ${d.name} goes in the ${this.slotName[g.slot]} slot. Press → to equip it!`;
+  const inU=easeOut(clamp(g.t/0.5,0,1));
+  if(!two){const sx=lerp(1010,872,inU);drawNPC('sprocket',sx,404-(inU<1?Math.abs(Math.sin(g.t*12))*8:0),{scale:1.25,flip:true});
+   const L=wrap(msg,134,15),bh=L.length*20+20,bx=800,by=Math.max(60,262-bh-26);cx.globalAlpha=inU;rr(bx,by,154,bh,14);fs('#fff',4);tri(sx-6,by+bh+8,9,'down');fs('#fff',0);
+   L.forEach((l,i)=>txt(l,bx+77,by+20+i*20,15,INK,'center',false,BODY));cx.globalAlpha=1;}
+  else{rr(40,418,880,56,14);fs('#fff4d6',4);cx.save();rr(40,418,880,56,14);cx.clip();drawNPC('sprocket',86,520,{scale:0.9,flip:true});cx.restore();
+   const L=wrap(msg,740,15);L.forEach((l,i)=>txt(l,140,446-(L.length-1)*10+i*20,15,INK,'left',false,BODY));}
+  arrow();}};
 
 // ---------------------------------------------------------------- options + controls
 const Options={sel:0,back:'title',enter(a){this.back=(a&&a.back)||'title';this.sel=0;},
@@ -2575,7 +2615,7 @@ let last=performance.now(),errShown=0,pfAcc=0,pfN=0;const NOTICE={t:0,text:''};
 let DBGF=false;
 function autoGfx(raw){if(OPT.gfx!=='auto'||LOW||Shutter.on||(sceneName!=='fight'&&sceneName!=='world')||raw<=0||raw>0.25)return;pfAcc+=raw;pfN++;
  if(pfN>=150){const avg=pfAcc/pfN;pfAcc=0;pfN=0;if(avg>1/48){LOW=true;NOTICE.text='Fast graphics turned on to reduce lag (change it in Options)';NOTICE.t=4;}}}
-function frame(now){if(DBGF){last=now;kHit={};requestAnimationFrame(frame);return;}const raw=(now-last)/1000;autoGfx(raw);const dt=Math.min(1/30,Math.max(0,raw));last=now;gt+=dt;sfxN=0;pollPads();
+function frame(now){if(DBGF){last=now;requestAnimationFrame(frame);return;}const raw=(now-last)/1000;autoGfx(raw);const dt=Math.min(1/30,Math.max(0,raw));last=now;gt+=dt;sfxN=0;pollPads();
  try{
   if(kAny('KeyM')){muted=!muted;Snd.vol();}
   if(!Shutter.blocking())scene.update(dt);
