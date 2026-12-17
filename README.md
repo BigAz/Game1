@@ -8,6 +8,8 @@ A run-and-gun boss rush you can play right in your browser. Two little repair ro
 - Explorable overworld with townsfolk and locked areas
 - Three areas to explore: Sprocketville Valley, Tidebolt Isle and Glacier Isle, linked by a ferry
 - 7 bosses with 3 phases each (including the final boss), plus a training yard
+  - Madame Megavolt's levitation discs break in her last phase: she keeps crashing to the floor and electrifying it, so get up on the platforms!
+  - The Overclock is the face of the Clock Tower. You fight him from ledges outside the tower with no floor, and in his last phase he breaks ledges and spins his laser all the way around
 - Battle start-up animation (players drop in, the boss makes an entrance, a name card sweeps in, the boss taunts you)
 - Bosses with feelings: their faces and bodies wind up before every attack, shout when they fire, laugh when they hit you, flinch when you land a lot of shots and sweat when they're about to lose a phase
 - A short story (about 5 seconds) every time a boss reaches a new phase: it gets hurt, can't believe it, shows how it feels about that, gets angry, says so, and powers up
