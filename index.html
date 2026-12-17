@@ -12,6 +12,7 @@ canvas{display:block;width:min(100vw,calc(100vh*16/9));height:auto;aspect-ratio:
 <canvas id="c" width="960" height="540" tabindex="0" aria-label="Bolt Brawl game. Click, then use the keyboard or a gamepad to play."></canvas>
 <script>
 {
+const VERSION='1.22';
 'use strict';
 // ======================================================================
 //  BOLT BRAWL: SCRAPYARD SHOWDOWN  —  core engine
@@ -1626,7 +1627,7 @@ function drawTutHUD(){const st=TUT[Math.min(F.step,TUT.length-1)];const lines=wr
  rr(x0,10,720,h,16);fs('rgba(255,244,214,0.96)',4);drawPortrait('grandpa',x0+10,10+(h-58)/2,0.6);
  txt('GRANDPA GIZMO',x0+86,26,13,'#c2185b','left',false,BODY);txt(`STEP ${Math.min(F.step+1,TUT.length)}/${TUT.length}`,x0+706,26,13,'#c2185b','right',false,BODY);
  lines.forEach((l,i)=>txt(l,x0+86+(634-86+10)/2+20,10+h/2+8-(lines.length-1)*12+i*24,19,INK,'center',false,BODY));
- txt(PRACTICE?'Esc: pause or quit':'Esc: pause or skip training',W-14,H-14,12,'rgba(255,255,255,0.85)','right',true,BODY);}
+ txt(PRACTICE?'Esc: pause or quit':'Esc: pause or skip training',W-14,H-22,12,'rgba(255,255,255,0.85)','right',true,BODY);}
 function drawTutExit(){const x=W-58,open=F.exitOpen;rr(x,GY-112,48,112,10);fs(open?'#ffe9a0':'#7a4a2a');if(open){drawGlow(x+24,GY-56,95,'rgba(255,240,150,0.6)');tri(x-20,GY-60+Math.sin(gt*6)*4,12,'right');fs('#ffe14a',3);}
  rr(x+2,GY-136,44,20,6);fs('#fff4d6',3);txt('EXIT',x+24,GY-126,13,INK,'center',false);}
 
@@ -4100,7 +4101,7 @@ const Story={enter(a){this.pages=a.pages;this.done=a.done;this.i=0;this.t=0;this
   panel(px,py+ph+14,pw,120,'#fff4d6',5);const lines=wrap(P.text,pw-60,20);let budget=Math.floor(this.ch);
   lines.forEach((l,i)=>{if(budget<=0)return;txt(l.slice(0,budget),px+30,py+ph+46+i*28,20,INK,'left',false,BODY);budget-=l.length+1;});
   for(let i=0;i<this.pages.length;i++){circle(W/2-(this.pages.length-1)*10+i*20,H-12,5);fs(i===this.i?'#ffe14a':'#4a4268',2);}
-  txt('Enter: next  ·  Esc: skip',W-20,H-12,12,'rgba(255,255,255,0.6)','right',false,BODY);}};
+  txt('Enter: next  ·  Esc: skip',W-20,H-20,12,'rgba(255,255,255,0.6)','right',false,BODY);}};
 
 // ---------------------------------------------------------------- ending + credits
 const Credits={t:0,enter(){this.t=0;Music.play('ending');SAVE.flags.won=true;writeSave();parts=[];},
@@ -4181,7 +4182,7 @@ const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel
   const r=rows[this.sel];let desc='Done: back to the game.';if(!r.done){const k=SAVE.load[r.i][r.s];desc=k?this.itemDef(k).desc:(r.s==='b2'?'Equip a second blaster to swap between them mid-fight.':'No chip equipped. Buy chips at Sprocket\'s shop.');}
   rr(40,418,880,56,14);fs('#1f1840',3);{const dl=wrap(desc,840,15);dl.forEach((l,i)=>txt(l,W/2,446+(i-(dl.length-1)/2)*20,15,'#fff','center',false,BODY));}
   const on=!!r.done;rr(W/2-90,484,180,40,14);fs(on?'#ffe14a':'#3a2f6a',3);txt('DONE',W/2,504,20,on?INK:'#fff','center',false);
-  txt('↑/↓ choose  ·  ←/→ change',W-20,H-12,12,'#9a90c0','right',false,BODY);
+  txt('↑/↓ choose  ·  ←/→ change',W-20,H-20,12,'#9a90c0','right',false,BODY);
   if(this.guide)this.drawGuide();},
  // Sprocket stands beside your loadout, points at where the new part goes, and talks you through equipping it
  drawGuide(){const g=this.guide,d=this.itemDef(g.k),two=SAVE.players>1,rows=this.rows(),ri=rows.findIndex(r=>r.i===0&&r.s===g.slot),j=this.slots.indexOf(g.slot);
@@ -4276,7 +4277,9 @@ function frame(now){if(DBGF){last=now;requestAnimationFrame(frame);return;}const
   if(SAVE&&sceneName!=='title'&&sceneName!=='files')SAVE.time+=dt;
   applyRS();cx.setTransform(RS,0,0,RS,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
   scene.draw();Shutter.draw();if(OPT.crt)drawCRT();
-  if(muted)txt('MUTED',W-12,H-12,13,'#fff','right',true,BODY);
+  if(muted)txt('MUTED',W-12,H-26,13,'#fff','right',true,BODY);
+  // version number, tiny, in the bottom-right corner
+  cx.font=font(10,BODY);cx.textAlign='right';cx.textBaseline='middle';cx.fillStyle='rgba(0,0,0,0.45)';cx.fillText('v'+VERSION,W-5,H-6);cx.fillStyle='rgba(255,255,255,0.8)';cx.fillText('v'+VERSION,W-6,H-7);
   if(NOTICE.t>0){NOTICE.t-=dt;cx.globalAlpha=clamp(NOTICE.t,0,1);cx.font=font(14,BODY);const w=cx.measureText(NOTICE.text).width+30;rr(W/2-w/2,H-104,w,30,12);fs('rgba(36,26,74,0.92)',3);txt(NOTICE.text,W/2,H-89,14,'#fff','center',false,BODY);cx.globalAlpha=1;}
  }catch(e){console.error(e);if(errShown++<3){/* keep running */}}
  kHit={};requestAnimationFrame(frame);}
