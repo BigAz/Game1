@@ -8,7 +8,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Explorable overworld with townsfolk and locked areas
 - Three areas to explore: Sprocketville Valley, Tidebolt Isle and Glacier Isle, linked by a ferry
 - 7 bosses with 3 phases each (including the final boss), plus a training yard
-- 4 long, tough side-scrolling run 'n gun courses (checkered flags on the map): Scrapyard Sprint, Power Line Run, Coral Coast and Frosty Peaks. Each one is packed with enemies (blaster bots that stop and shoot, chargers, diving flyers, bombers, turrets), surprise flyers that swoop in from the edges, crumbling ledges, its own hazard (zap pads, falling crates, coconuts and icicles, water spouts that launch you sky high) and 5 hidden bolts
+- 4 long, tough side-scrolling run 'n gun courses (checkered flags on the map): Scrapyard Sprint, Power Line Run, Coral Coast and Frosty Peaks. Each one is packed with enemies (blaster bots that stop and shoot, chargers, diving flyers, bombers, turrets), surprise flyers that swoop in from the edges, crumbling ledges, lots of floating ledges to jump between, its own hazard (zap pads, falling crates, coconuts and icicles, water spouts that launch you sky high) and 5 hidden bolts
   - Madame Megavolt's levitation discs break in her last phase: she keeps crashing to the floor and electrifying it, so get up on the platforms!
   - The Overclock is the face of the Clock Tower. You fight him from ledges outside the tower with no floor, and in his last phase he breaks ledges and spins his laser all the way around
 - Battle start-up animation (players drop in, the boss makes an entrance, a name card sweeps in, the boss taunts you)
@@ -16,7 +16,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - A short story (about 5 seconds) every time a boss reaches a new phase: it gets hurt, can't believe it, shows how it feels about that, gets angry, says so, and powers up
 - Shop with four tabs: blasters, chips, supers and ULTIMATES. After your first purchase, Sprocket the shopkeeper walks you to your loadout and shows you how to equip it
 - 5-bar super meter (like Cuphead's cards): each full bar fires your super, and when all 5 bars are full, the Super button fires your ultimate instead. Ultimates: Giga Beam (free), Thunder Storm, Drone Squad and EMP Burst
-- Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 5 more. Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 25 bolts you have to pick your favorites
+- Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 7 more (Grandpa gives 3). Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 27 bolts you have to pick your favorites
 - Course bolts only count when you reach the finish line: grab one and you are just holding it, and if you crash or quit it goes back to its hiding spot. Finish the course and a "YOU GOT 3 BOLTS!" card pops up (the same card pops up when townsfolk give you bolts)
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files

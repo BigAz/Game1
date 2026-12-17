@@ -266,10 +266,10 @@ function drawCRT(){if(!crtCv){crtCv=document.createElement('canvas');crtCv.width
 
 // ---------------------------------------------------------------- save files
 const SLOTS=3;let SAVE=null,SLOT=0;
-function freshSave(players){return{v:2,eco:3,lvlv:2,scrap:0,lvl:{},owned:{zapper:1,megablast:1,gigabeam:1},
+function freshSave(players){return{v:2,eco:3,lvlv:2,gpav:2,scrap:0,lvl:{},owned:{zapper:1,megablast:1,gigabeam:1},
  load:[{b1:'zapper',b2:'',chip:'',sup:'megablast',ult:'gigabeam'},{b1:'zapper',b2:'',chip:'',sup:'megablast',ult:'gigabeam'}],
  clear:{},got:{},talk:{},flags:{},diff:1,players:players||1,time:0,pos:null,map:'valley'};}
-function readSlot(i){try{const s=localStorage.getItem('bb2_slot'+i);if(!s)return null;const o=JSON.parse(s);if(!o||o.v!==2)return null;const f=freshSave();for(const k in o)f[k]=o[k];if((o.eco||1)<3){const s2=(o.scrap||0)*(o.eco?1:3);f.scrap=Math.min(15,Math.round(s2/8.5));f.eco=3;}if(!f.lvl)f.lvl={};f.owned=Object.assign({gigabeam:1},f.owned);(f.load||[]).forEach(l=>{if(!l.ult)l.ult='gigabeam';});if((o.lvlv||1)<2){for(const k in f.lvl){f.lvl[k].done=0;f.lvl[k].best=0;}f.lvlv=2;}return f;}catch(e){return null;}}
+function readSlot(i){try{const s=localStorage.getItem('bb2_slot'+i);if(!s)return null;const o=JSON.parse(s);if(!o||o.v!==2)return null;const f=freshSave();for(const k in o)f[k]=o[k];if((o.eco||1)<3){const s2=(o.scrap||0)*(o.eco?1:3);f.scrap=Math.min(15,Math.round(s2/8.5));f.eco=3;}if(!f.lvl)f.lvl={};f.owned=Object.assign({gigabeam:1},f.owned);(f.load||[]).forEach(l=>{if(!l.ult)l.ult='gigabeam';});if((o.gpav||1)<2){if(f.talk&&f.talk.grandpa)f.scrap+=2;f.gpav=2;}if((o.lvlv||1)<2){for(const k in f.lvl){f.lvl[k].done=0;f.lvl[k].best=0;}f.lvlv=2;}return f;}catch(e){return null;}}
 function writeSave(){if(!SAVE||PRACTICE||SLOT<0)return;try{localStorage.setItem('bb2_slot'+SLOT,JSON.stringify(SAVE));}catch(e){}}
 function delSlot(i){try{localStorage.removeItem('bb2_slot'+i);}catch(e){}}
 function cellCount(s=SAVE){return s?['rustjaw','megavolt','overclock'].filter(k=>s.clear[k]).length:0;}
@@ -1412,9 +1412,9 @@ const DIFFS=[{name:'Chill',hp:0.8,rate:1.25,spd:0.85,bonus:1,short:true,desc:'Sl
  {name:'Overdrive',hp:1.2,rate:0.85,spd:1.12,bonus:0,desc:'Faster, tougher enemies. For experts only!'}];
 // ---------------------------------------------------------------- economy: every bolt amount in one place
 // Bolts are the money. Bosses never pay: you find 5 bolts hidden in each run 'n gun course (4 courses = 20),
-// and a few friendly townsfolk hand out 5 more. 25 bolts in all, but the whole shop costs 48,
+// and a few friendly townsfolk hand out 7 more. 27 bolts in all, but the whole shop costs 48,
 // so you have to pick which upgrades you really want.
-const ECON={gifts:{grandpa:1,fizz:1,coco:1,fisher:2}};
+const ECON={gifts:{grandpa:3,fizz:1,coco:1,fisher:2}};
 const GRADES=['C','B','A','A+','S'];
 const CAUSES={pit:'fell off the Clock Tower',floor:'shocked by the electrified floor',geyser:'zapped from below',chomp:'chomped by Rustjaw',bolt:'bonked by a flying hex nut',tire:'run over by a runaway tire',wave:'launched by a shockwave',junk:'buried under falling junk',orb:'fried by a plasma orb',spark:'zapped by a spinning spark',zap:'struck by lightning',laser:'sliced by a clock laser',gear:'flattened by a rolling gear',tick:'tagged by a tick-tock bullet',drone:'chased down by a drone',plug:'stung by a plug dart',bat:'bitten by a static bat',mine:'blindsided by a shadow mine',whip:'whipped by a power cable',spark2:'singed by falling sparks',body:'bumped right into the boss',ball:'hit by something nasty'};
 const TIPS=['Dashing makes you untouchable for a split second. Dash THROUGH bullets!','Hold Lock to plant your feet and aim in 8 directions.','Your super meter fills as you land hits. Save it for a big moment!','Try a different blaster from Sprocket\'s shop. Each boss has a favorite weakness.','Spring Boots give you a double jump. Great for dodging!','Chill difficulty slows bosses down and gives you an extra battery.','On platforms, press Down + Jump to drop through.','Each boss gets meaner at every phase. Watch for new tricks!','In co-op, touch your partner\'s floating battery to reboot them!','Duck under high attacks by holding Down.','The Bubble Shield chip blocks one hit and recharges.','Thermo Lance shreds bosses up close, if you dare to get near.'];
@@ -2193,7 +2193,7 @@ function npcTalk(id){const c=cellCount(),won=!!SAVE.clear.baron,first=!SAVE.talk
  case'grandpa':
   if(SAVE.clear.motherboard)return{lines:[L('grandpa',"You saved the whole world, kids! Every island is shining."),L('grandpa','If you want a real challenge, try beating the bosses again on Overdrive. I hear an S rank is mighty hard to get!')]};
   if(won){const k=keyCount();return{lines:[L('grandpa',k<2?`Motherboard's citadel needs two Uplink Keys to reach. You have ${k} of 2. Lumen's ferry is at the dock past the shore path.`:'Both Uplink Keys! The Sky Lift on Glacier Isle will carry you up to the Cloud Citadel. Pull her plug, kids!')]};}
-  if(first)return{gift:ECON.gifts.grandpa,lines:[L('grandpa','There you are! Baron Blackout cracked the Grand Battery into three Power Cells, and his goons are guarding them.'),L('grandpa',"If you're new to blasting, practice in the Training Yard just south of here."),L('grandpa',"Oh, and take this bolt from my toolbox! Bolts buy upgrades at Sprocket's shop, just down the road."),L('grandpa',"The bosses won't pay you a single bolt, but the run 'n gun courses have plenty hidden in them. Look for the checkered flags!")]};
+  if(first)return{gift:ECON.gifts.grandpa,lines:[L('grandpa','There you are! Baron Blackout cracked the Grand Battery into three Power Cells, and his goons are guarding them.'),L('grandpa',"If you're new to blasting, practice in the Training Yard just south of here."),L('grandpa',"Oh, and take these three bolts from my toolbox! Bolts buy upgrades at Sprocket's shop, just down the road."),L('grandpa',"The bosses won't pay you a single bolt, but the run 'n gun courses have plenty hidden in them. Look for the checkered flags!")]};
   if(c===0)return{lines:[L('grandpa',"Rustjaw's Junkyard is up the north road. Madame Megavolt's Power Plant is east, across the river bridge.")]};
   if(c<3)return{lines:[L('grandpa',`${c} Power Cell${c>1?'s':''} down, ${3-c} to go! The Clock Tower is past the gate north of the Power Plant.`)]};
   return{lines:[L('grandpa','All three cells! The bridge to Blackout Tower is lit up, southeast across the lake. Go end this, kids!')]};
@@ -2653,10 +2653,14 @@ function lvBuild(seq){const o={ground:[],plats:[],foes:[],bolts:[],pads:[],spout
  const G=(a,b)=>o.ground.push([a,b,gy]);
  const put=(f,a,b,air)=>{a=Math.max(a,480);if(b<a+40)b=a+40;const L=(f||'').split(' ').filter(t=>t&&(!air||LV_AIR[t]));L.forEach((t,i)=>{const fx=Math.round(a+(b-a)*(i+0.5)/L.length);
   if(LV_AIR[t])o.foes.push([t,fx,t==='bomb'?110:t==='dive'?140+(i%2)*40:190+(i%3)*40]);else o.foes.push([t,fx]);});};
+ // extra one-way ledges over flat ground: a single ledge, a pair going up, a bridge of three, or a zigzag
+ const LEDGES=[[[0,-100,140]],[[0,-90,130],[190,-165,120]],[[0,-110,100],[170,-110,100],[340,-110,100]],[[0,-90,120],[170,-160,120],[340,-90,120]]];let li=0;
+ const ledges=(a,b)=>{const span=b-a,wid=P=>Math.max(...P.map(q=>q[0]+q[2])),fit=LEDGES.filter(P=>wid(P)<=span);if(!fit.length)return;
+  const P=fit[(li++)%fit.length],ox=Math.round(a+(span-wid(P))/2);for(const[dx,dy,lw]of P)o.plats.push([ox+dx,gy+dy,lw,0]);};
  const C={
-  run(L,f){G(x,x+L);put(f,x+L*0.3,x+L-40);x+=L;},
+  run(L,f){G(x,x+L);ledges(x+140,x+L-140);put(f,x+L*0.3,x+L-40);x+=L;},
   gap(w,dy=0){x+=w;gy+=dy;},
-  step(dy,L,f){gy+=dy;G(x,x+L);put(f,x+80,x+L-40);x+=L;},
+  step(dy,L,f){gy+=dy;G(x,x+L);ledges(x+140,x+L-140);put(f,x+80,x+L-40);x+=L;},
   chain(n,cr,f,bolt){x+=85;const hs=[-30,-90,-50,-110,-40,-90],bi=Math.floor((n-1)/2);let px=x;
    for(let i=0;i<n;i++){const py=gy+hs[i%6];o.plats.push([px,py,110,cr&&i%2===1?1:0]);if(bolt&&i===bi)o.bolts.push([px+55,py-46]);px+=200;}
    put(f,x,px-90,true);x=px-90+85;},
@@ -2665,9 +2669,9 @@ function lvBuild(seq){const o={ground:[],plats:[],foes:[],bolts:[],pads:[],spout
   arcbolt(w){o.bolts.push([x+Math.round(w/2),gy-150]);x+=w;},
   pads(L,n,f,bolt){G(x,x+L);const sp=(L-200)/n;for(let i=0;i<n;i++){const a=Math.round(x+100+sp*i+(sp-130)/2);o.pads.push([a,a+130]);o.plats.push([a+10,gy-110,110,0]);if(bolt&&i===n-1)o.bolts.push([a+65,gy-50]);}
    put(f,x+60,x+L-40);x+=L;},
-  drops(L,n,f){G(x,x+L);for(let i=0;i<n;i++)o.drops.push(Math.round(x+150+(L-300)*(n>1?i/(n-1):0.5)));put(f,x+60,x+L-40);x+=L;},
+  drops(L,n,f){G(x,x+L);ledges(x+140,x+L-140);for(let i=0;i<n;i++)o.drops.push(Math.round(x+150+(L-300)*(n>1?i/(n-1):0.5)));put(f,x+60,x+L-40);x+=L;},
   spout(L,f,bolt){G(x,x+L);o.spouts.push(x+200);o.plats.push([x+160,gy-270,300,0]);if(bolt)o.bolts.push([x+310,gy-310]);put(f,x+480,x+L-40);x+=L;},
-  finish(L,f){G(x,x+L);put(f,x+80,x+L-420);o.goal=x+L-240;x+=L;}};
+  finish(L,f){G(x,x+L);ledges(x+140,x+L-460);put(f,x+80,x+L-420);o.goal=x+L-240;x+=L;}};
  for(const c of seq)C[c[0]](...c.slice(1));
  o.ground.sort((a,b)=>a[0]-b[0]);const m=[];for(const g of o.ground){const l=m[m.length-1];if(l&&l[1]===g[0]&&l[2]===g[2])l[1]=g[1];else m.push(g.slice());}o.ground=m;
  o.len=x;return o;}
