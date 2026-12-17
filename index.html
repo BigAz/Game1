@@ -12,7 +12,7 @@ canvas{display:block;width:min(100vw,calc(100vh*16/9));height:auto;aspect-ratio:
 <canvas id="c" width="960" height="540" tabindex="0" aria-label="Bolt Brawl game. Click, then use the keyboard or a gamepad to play."></canvas>
 <script>
 {
-const VERSION='1.26';
+const VERSION='1.27';
 'use strict';
 // ======================================================================
 //  BOLT BRAWL: SCRAPYARD SHOWDOWN  —  core engine
@@ -1827,7 +1827,7 @@ function computeResults(){const k=F.key,def=F.def,prev=SAVE.clear[k];
 let dotsCv=null;
 function halftone(){if(dotsCv)return dotsCv;dotsCv=document.createElement('canvas');dotsCv.width=W;dotsCv.height=H;withCtx(dotsCv.getContext('2d'),()=>{const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffcf4a');g.addColorStop(1,'#ff8a3c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
  cx.fillStyle='rgba(255,79,123,0.35)';for(let y=0;y<H;y+=16)for(let x=(y/16)%2*8;x<W;x+=16){const r=2+5*(x/W)*(y/H);circle(x,y,r);cx.fill();}
- cx.fillStyle='rgba(255,255,255,0.18)';for(let i=0;i<14;i++){cx.beginPath();cx.moveTo(W/2,H/2);const a=i/14*TAU;cx.lineTo(W/2+Math.cos(a)*900,H/2+Math.sin(a)*900);cx.lineTo(W/2+Math.cos(a+0.18)*900,H/2+Math.sin(a+0.18)*900);cx.closePath();cx.fill();}});return dotsCv;}
+ cx.fillStyle='rgba(255,255,255,0.18)';for(let i=0;i<14;i++){cx.beginPath();cx.moveTo(W/2,H/2);const a=i/14*TAU;cx.lineTo(W/2+Math.cos(a)*900,H/2+Math.sin(a)*900);cx.lineTo(W/2+Math.cos(a+0.18)*900,H/2+Math.sin(a+0.18)*900);cx.closePath();cx.fill();}halftoneExtra();});return dotsCv;}
 const Results={enter(){this.r=computeResults();this.t=0;this.sel=0;this.done=false;parts=[];floats=[];Music.play('victory');},
  update(dt){this.t+=dt;updParts(dt);if(Math.random()<dt*5)burst(rnd(80,W-80),rnd(40,180),12,pick(['#fff','#ff4f7b','#7ff7ff','#6be07b','#3fa9f5']),240,0.9,4,220);
   if(this.t>1.15&&!this.stamped){this.stamped=true;shakeIt(10);sfx(70,0.3,'square',0.1,40);noise(0.25,0.2);}
@@ -3993,9 +3993,19 @@ const Files={sel:0,pop:null,data:[],enter(){this.sel=SLOT||0;this.pop=null;this.
 
 // ---------------------------------------------------------------- comic story pages
 function skyG(x,y,w,h,stops){const g=cx.createLinearGradient(0,y,0,y+h);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));cx.fillStyle=g;cx.fillRect(x,y,w,h);}
-function townRow(x,y,w,h,lit,t){const R=seeded(5);for(let i=0;i<9;i++){const hx=x+i*w/9+8,hw=w/9-16,hh=60+R()*50,hy=y+h-30-hh;rr(hx,hy,hw,hh+30,8);fs(['#f7c6a3','#cde7b0','#e3c7f0','#f5e08a'][i%4]);cx.beginPath();cx.moveTo(hx-4,hy+6);cx.quadraticCurveTo(hx+hw/2,hy-36,hx+hw+4,hy+6);cx.closePath();fs(['#5b8bd9','#d9705b','#4fae9a','#9b6bd9'][i%4]);
-  rr(hx+hw/2-10,hy+20,20,18,4);fs(lit?'#ffe9a0':'#2a2a4a',3);if(lit){const g=cx.createRadialGradient(hx+hw/2,hy+29,0,hx+hw/2,hy+29,40);g.addColorStop(0,'rgba(255,230,140,0.55)');g.addColorStop(1,'rgba(255,230,140,0)');cx.fillStyle=g;cx.fillRect(hx+hw/2-40,hy-11,80,80);}}
- cx.fillStyle='#4a7a3a';cx.fillRect(x,y+h-34,w,34);}
+function townRow(x,y,w,h,lit,t){const R=seeded(5);for(let i=0;i<9;i++){const hx=x+i*w/9+8,hw=w/9-16,hh=60+R()*50,hy=y+h-30-hh,wall=['#f7c6a3','#cde7b0','#e3c7f0','#f5e08a'][i%4],roof=['#5b8bd9','#d9705b','#4fae9a','#9b6bd9'][i%4];
+  if(i%3!==1){rr(hx+hw*0.66,hy-30,11,28,2);fs('#8a6a5a',3);cx.fillStyle='rgba(0,0,0,0.2)';cx.fillRect(hx+hw*0.66,hy-24,11,2);}
+  rr(hx,hy,hw,hh+30,8);fs(wall);cx.save();rr(hx,hy,hw,hh+30,8);cx.clip();cx.strokeStyle='rgba(0,0,0,0.08)';cx.lineWidth=1.5;cx.beginPath();for(let yy=hy+12;yy<hy+hh+30;yy+=10){cx.moveTo(hx,yy);cx.lineTo(hx+hw,yy);}cx.stroke();cx.restore();
+  const rp=()=>{cx.beginPath();cx.moveTo(hx-4,hy+6);cx.quadraticCurveTo(hx+hw/2,hy-36,hx+hw+4,hy+6);cx.closePath();};rp();fs(roof);
+  cx.save();rp();cx.clip();cx.strokeStyle='rgba(0,0,0,0.2)';cx.lineWidth=1.4;for(let yy=hy-16,r=0;yy<hy+8;yy+=8,r++){cx.beginPath();for(let xx=hx-6+(r%2?4:0);xx<hx+hw+6;xx+=8){cx.moveTo(xx,yy);cx.arc(xx+4,yy,4,Math.PI,0,true);}cx.stroke();}cx.restore();
+  if(i%2===0){line(hx+hw*0.3,hy-14,hx+hw*0.26,hy-34,2,INK);line(hx+hw*0.18,hy-30,hx+hw*0.34,hy-30,2,INK);}
+  rr(hx+hw/2-10,hy+20,20,18,4);fs(lit?'#ffe9a0':'#2a2a4a',3);line(hx+hw/2,hy+21,hx+hw/2,hy+37,1.5,'rgba(60,40,30,0.6)');line(hx+hw/2-9,hy+29,hx+hw/2+9,hy+29,1.5,'rgba(60,40,30,0.6)');
+  rr(hx+hw/2-12,hy+39,24,5,2);fs('#9a5a3a',1.5);for(let k=0;k<3;k++){circle(hx+hw/2-7+k*7,hy+37,2.4);cx.fillStyle=['#ff5fa2','#ffe14a','#ffffff'][(i+k)%3];cx.fill();}
+  rr(hx+hw-20,hy+hh-28,14,26,3);fs('#7a4a2a',2);circle(hx+hw-10,hy+hh-15,1.4);cx.fillStyle='#ffcf4a';cx.fill();
+  if(lit){const g=cx.createRadialGradient(hx+hw/2,hy+29,0,hx+hw/2,hy+29,40);g.addColorStop(0,'rgba(255,230,140,0.55)');g.addColorStop(1,'rgba(255,230,140,0)');cx.fillStyle=g;cx.fillRect(hx+hw/2-40,hy-11,80,80);}}
+ cx.fillStyle='#4a7a3a';cx.fillRect(x,y+h-34,w,34);cx.fillStyle='#5a9a48';cx.fillRect(x,y+h-34,w,5);
+ cx.strokeStyle='#e8e0d0';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y+h-26);cx.lineTo(x+w,y+h-26);for(let xx=x+6;xx<x+w;xx+=16){cx.moveTo(xx,y+h-14);cx.lineTo(xx,y+h-34);}cx.stroke();
+ cx.strokeStyle='#3a6a2e';cx.lineWidth=1.6;cx.beginPath();for(let xx=x+4;xx<x+w;xx+=9){cx.moveTo(xx,y+h-2);cx.lineTo(xx+2,y+h-9);}cx.stroke();}
 function grandBattery(x,y,s,on,t){cx.save();cx.translate(x,y);cx.scale(s,s);if(on){const g=cx.createRadialGradient(0,-60,10,0,-60,150);g.addColorStop(0,'rgba(120,255,160,0.6)');g.addColorStop(1,'rgba(120,255,160,0)');cx.fillStyle=g;cx.fillRect(-150,-210,300,300);}
  rr(-42,-140,84,140,14);fs(on?'#6be07b':'#3a3346',5);rr(-18,-158,36,20,5);fs(on?'#6be07b':'#3a3346',4);if(on){bolt(0,-70,3.2);cx.fillStyle='#fff';cx.fill();}rr(-60,-6,120,18,6);fs('#8a8f9e',4);cx.restore();}
 const INTRO=[
@@ -4115,9 +4125,9 @@ const Shop={tab:0,sel:0,msg:'',msgT:0,
     else this.say(pick(['Pleasure doing business! Don\'t forget to equip it.','Ooh, good choice. That one packs a punch!','Sold! Equip it from the menu before your next fight.']));
     sfx(988,0.08,'square',0.06);setTimeout(()=>sfx(1318,0.16,'square',0.06),90);burst(250,158+this.sel*66,24,'#ffe14a',260,0.6,5,200);}
    else{const need=d.price-SAVE.scrap;this.say(`That one costs ${d.price} bolt${d.price>1?'s':''}. You need ${need} more. Bolts are hidden in the run 'n gun courses (look for the checkered flags), and a few friendly folks hand them out too!`);sfx(150,0.2,'square',0.06,100);}}},
- draw(){cx.fillStyle='#8a5a3c';cx.fillRect(0,0,W,H);for(let x=0;x<W;x+=48){cx.fillStyle=x%96?'#94623f':'#82543a';cx.fillRect(x,0,48,H);}
+ draw(){drawShopBG();
   cx.fillStyle='#5a3a22';cx.fillRect(560,96,380,14);['zapper','battery','tesla','magnet','scatter'].forEach((k,i)=>drawItemIcon(k,600+i*72,76,0.9));
-  {const L=this.lead,w=L?clamp((L.t-0.9)/1.0,0,1):0;drawNPC('sprocket',790+w*w*260,470-(w>0?Math.abs(Math.sin(L.t*11))*10:0),{scale:2.0});}rr(520,410,440,130,10);fs('#6a3f22',5);cx.fillStyle='#7a4a2a';cx.fillRect(526,416,428,20);
+  {const L=this.lead,w=L?clamp((L.t-0.9)/1.0,0,1):0;drawNPC('sprocket',790+w*w*260,470-(w>0?Math.abs(Math.sin(L.t*11))*10:0),{scale:2.0});}rr(520,410,440,130,10);fs('#6a3f22',5);cx.fillStyle='#7a4a2a';cx.fillRect(526,416,428,20);drawShopCounter();
   ['boots','rockets','lance'].forEach((k,i)=>drawItemIcon(k,580+i*56,396,0.9));
   panel(20,20,500,500,'rgba(36,26,74,0.94)',5);
   this.tabs.forEach((tb,i)=>{const on=this.tab===i,x=40+i*117,ult=i===3;rr(x,34,111,36,12);fs(on?(ult?'#ff8fd0':'#ffe14a'):ult?'#5a2a6a':'#3a2f6a',3);txt(tb,x+55.5,53,tb.length>8?14:16,on?INK:ult?'#ffc6ea':'#cfc6ff','center',false);});
@@ -4146,7 +4156,7 @@ const Equip={sel:0,back:'world',enter(a){this.back=(a&&a.back)||'world';this.sel
   if(r.done){if(MI.ok()){tock();this.leave();}return;}
   const L=SAVE.load[r.i],d=MI.left()?-1:(MI.right()||MI.ok())?1:0;if(d){const o=this.opts(r.s,L);if(o.length>1){let ix=o.indexOf(L[r.s]||'');ix=(ix+d+o.length)%o.length;L[r.s]=o[ix];writeSave();blip();}else tock();}},
  itemDef(k){return BLASTERS[k]||CHIPS[k]||SUPERS[k]||ULTS[k];},
- draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);for(let i=0;i<20;i++){gearPath((i*173)%W,(i*91)%H,30+(i%3)*14,8,gt*0.2*(i%2?1:-1));cx.fillStyle='rgba(255,255,255,0.04)';cx.fill();}
+ draw(){drawBlueprintBG();for(let i=0;i<20;i++){gearPath((i*173)%W,(i*91)%H,30+(i%3)*14,8,gt*0.2*(i%2?1:-1));cx.fillStyle='rgba(255,255,255,0.04)';cx.fill();}
   txt('LOADOUT',W/2,40,40,'#ffe14a');const rows=this.rows();const cols=SAVE.players;
   for(let i=0;i<cols;i++){const x=cols>1?40+i*450:200,w=cols>1?430:560,L=SAVE.load[i];panel(x,74,w,330,'#2f2160',5);
    drawBot(i?'rivet':'bolt',x+64,190,1,{scale:1.6,gun:BLASTERS[L.b1].col,aimA:-0.2});txt(i?'RIVET (P2)':'BOLT (P1)',x+64,220,16,BOTC[i?'rivet':'bolt'].tag,'center',true,BODY);
@@ -4179,7 +4189,7 @@ const Options={sel:0,back:'title',enter(a){this.back=(a&&a.back)||'title';this.s
   const d=MI.left()?-1:MI.right()?1:0,ok=MI.ok();
   if(this.sel<2&&d){const k=this.sel?'sfx':'music';OPT[k]=clamp(Math.round(OPT[k]*10+d)/10,0,1);Snd.vol();saveOpt();blip();}
   if(this.sel===2&&(d||ok)){OPT.shake=!OPT.shake;saveOpt();blip();}if(this.sel===3&&(d||ok)){OPT.crt=!OPT.crt;saveOpt();blip();}if(this.sel===4&&(d||ok)){const G=['auto','fancy','fast'];let i=G.indexOf(OPT.gfx);i=(i+(d<0?2:1))%3;OPT.gfx=G[i];LOW=OPT.gfx==='fast';saveOpt();blip();}if(this.sel===5&&(d||ok)){cycleShoot(d||1);saveOpt();blip();}if(this.sel===6&&ok){tock();go(this.back);}},
- draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('OPTIONS',W/2,70,44,'#ffe14a');
+ draw(){drawBlueprintBG();txt('OPTIONS',W/2,70,44,'#ffe14a');
   this.rows().forEach(([a,b],i)=>{const on=this.sel===i,y=128+i*52;rr(W/2-260,y-22,520,44,14);fs(on?'#fff4d6':'#2f2160',3);txt(a,W/2-236,y,20,on?INK:'#fff','left',false,BODY);if(b){txt(b,W/2+236,y,20,on?'#c2185b':'#ffe14a','right',false);if(on){cx.font=font(20);tri(W/2+236-cx.measureText(b).width-16,y,7,'left');fs(INK,0);}}});
   txt(this.sel===4?'Auto switches to Fast graphics if the game starts to lag. Fast = fewer effects, smoother play.':this.sel===5?{tap:'Hold shoot to fire, or TAP it once to keep firing nonstop (tap again to stop).',hold:'Classic: you only fire while you hold the shoot button.',auto:'Your blaster fires all the time, so you only need to move and jump.'}[OPT.shoot]:'Settings are shared by every save file.',W/2,H-40,14,'#9a90c0','center',false,BODY);}};
 // ---------------------------------------------------------------- controls: pick a box, press Enter, press the new key
@@ -4214,7 +4224,7 @@ const Controls={back:'title',
   if(MI.ok()){if(this.r===-1){this.tab=(this.tab+1)%CT_TABS.length;blip();}
    else if(this.r===n){if(this.c===0){if(s==='pad')for(const a of ACTS)PADB[a]=PADB_DEF[a].slice();else for(const g of s==='solo'?['solo']:['p1','p2'])for(const a of ACTS)BIND[g][a]=BIND_DEF[g][a].slice();saveBinds();tock();this.say(s==='solo'||s==='pad'?'Back to the default buttons.':'Both 2-player layouts are back to their default keys.');}else go(this.back);}
    else{const a=ACTS[this.r];if(this.fixed(a))this.say('Moving always uses the stick or the D-pad.');else{this.listen={a,c:this.c,t:0};tock();}}}},
- draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('CONTROLS',W/2,34,34,'#ffe14a');const s=this.sch(),T=CT_TABS[this.tab],n=ACTS.length,pad=s==='pad';
+ draw(){drawBlueprintBG();txt('CONTROLS',W/2,34,34,'#ffe14a');const s=this.sch(),T=CT_TABS[this.tab],n=ACTS.length,pad=s==='pad';
   CT_TABS.forEach((t,i)=>{const on=this.tab===i,x=60+i*212;rr(x,58,200,34,12);fs(on?t.col:'#3a2f6a',3);txt(t.name,x+100,76,15,on?INK:'#cfc6ff','center',false);if(on&&this.r===-1){tri(x-12,75,7,'right');fs('#fff',0);}});
   panel(60,104,840,348,'#2f2160',4);txt('ACTION',96,124,13,'#9a90c0','left',false,BODY);txt(pad?'BUTTON 1':'KEY 1',555,124,13,'#9a90c0','center',false,BODY);txt(pad?'BUTTON 2':'KEY 2',755,124,13,'#9a90c0','center',false,BODY);
   ACTS.forEach((a,i)=>{const y=146+i*29,B=this.B(s)[a],sel=this.r===i;if(sel){rr(70,y-13,820,27,8);cx.fillStyle='rgba(255,255,255,0.08)';cx.fill();}
@@ -5171,6 +5181,72 @@ BLD_DET.cabin=(b,x,y,w,h,fy)=>{cx.fillStyle='rgba(60,30,10,0.5)';for(let i=0;i<5
  cx.strokeStyle='rgba(30,15,5,0.45)';cx.lineWidth=1.4;cx.beginPath();for(let xx=x+w-41;xx<x+w-24;xx+=5.5){cx.moveTo(xx,fy-36);cx.lineTo(xx,fy-2);}cx.stroke();circle(x+w-28,fy-18,2);cx.fillStyle='#ffcf4a';cx.fill();
  circle(x+w-35,fy-30,5);cx.strokeStyle='#2f7a52';cx.lineWidth=3;cx.stroke();circle(x+w-35,fy-25,1.6);cx.fillStyle='#e63946';cx.fill();
  for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){circle(x+6+j*9+i*4.5,fy-4-i*8,4.5);fs('#a8743f',1.5);circle(x+6+j*9+i*4.5,fy-4-i*8,1.6);cx.fillStyle='#e0b080';cx.fill();}};
+
+// ======================================================================
+//  SCREEN ART — detailed backgrounds for the shop, the blueprint menus
+//  (loadout, options, controls) and extras for the results screen.
+//  All painted once and cached.
+// ======================================================================
+const SCR={};
+// Sprocket's shop: plank wall, a window, a pegboard of tools, a hanging lamp, a poster
+function drawShopBG(){if(!SCR.shop)SCR.shop=lvLayer(W,H,()=>{const R=seeded(808);
+ for(let x=0;x<W;x+=48){cx.fillStyle=taMix('#8a5a3c',R()<0.5?'#000000':'#ffffff',R()*0.12);cx.fillRect(x,0,48,H);cx.fillStyle='rgba(40,20,10,0.4)';cx.fillRect(x,0,2,H);
+  cx.strokeStyle='rgba(60,30,15,0.2)';cx.lineWidth=1.2;for(let k=0;k<4;k++){const gx=x+8+k*10+R()*4;cx.beginPath();cx.moveTo(gx,0);for(let y=0;y<=H;y+=30)cx.lineTo(gx+Math.sin(y*0.02+k+x)*2.5,y);cx.stroke();}
+  if(R()<0.6){const ky=60+R()*300;cx.beginPath();cx.ellipse(x+12+R()*24,ky,5,9,0,0,TAU);cx.fillStyle='rgba(60,30,15,0.35)';cx.fill();cx.beginPath();cx.ellipse(x+12+R()*24,ky,2,4,0,0,TAU);cx.fill();}
+  cx.fillStyle='#4a3020';for(const ny of[24,200,380]){circle(x+7,ny,1.8);cx.fill();circle(x+41,ny,1.8);cx.fill();}}
+ cx.fillStyle='#6a3f22';cx.fillRect(0,344,W,10);cx.fillStyle='rgba(255,220,170,0.25)';cx.fillRect(0,344,W,2);
+ // window with the valley outside
+ {const x=852,y=134,w=92,h=112;rr(x-8,y-8,w+16,h+16,6);fs('#5a3a22',3);const g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#7fd0ff');g.addColorStop(1,'#d8f4ff');cx.fillStyle=g;cx.fillRect(x,y,w,h);
+  cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();circle(x+70,y+24,12);cx.fillStyle='#fff6c0';cx.fill();cx.fillStyle='#8fd47a';cx.beginPath();cx.ellipse(x+30,y+h,70,34,0,0,TAU);cx.fill();cx.fillStyle='#6cc060';cx.beginPath();cx.ellipse(x+90,y+h+6,60,30,0,0,TAU);cx.fill();
+   for(const[tx,ty]of[[x+20,y+84],[x+60,y+90]]){circle(tx,ty,9);cx.fillStyle='#3e9a4f';cx.fill();}cx.fillStyle='#fff';cx.beginPath();cx.ellipse(x+30,y+30,16,6,0,0,TAU);cx.fill();cx.restore();
+  cx.strokeStyle='#5a3a22';cx.lineWidth=5;cx.beginPath();cx.moveTo(x+w/2,y);cx.lineTo(x+w/2,y+h);cx.moveTo(x,y+h/2);cx.lineTo(x+w,y+h/2);cx.stroke();cx.fillStyle='rgba(255,255,255,0.35)';cx.fillRect(x+6,y+6,10,30);
+  rr(x-14,y+h+6,w+28,10,3);fs('#7a4a2a',2);for(let i=0;i<4;i++){circle(x+8+i*25,y+h,6);cx.fillStyle=['#ff5fa2','#ffe14a','#b48cff','#ff8a3c'][i];cx.fill();}}
+ // pegboard full of tools
+ {const x=556,y=196,w=190,h=128;rr(x,y,w,h,4);fs('#c9a06a',3);cx.fillStyle='rgba(80,50,20,0.45)';for(let yy=y+10;yy<y+h;yy+=14)for(let xx=x+10;xx<x+w;xx+=14){circle(xx,yy,1.6);cx.fill();}
+  cx.save();cx.translate(x+30,y+64);cx.rotate(0.15);rr(-5,-40,10,60,4);fs('#9aa3b5',2.5);cx.beginPath();cx.arc(0,-44,12,0.6,Math.PI*2-0.6);cx.lineWidth=7;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4;cx.strokeStyle='#9aa3b5';cx.stroke();cx.restore();
+  cx.save();cx.translate(x+70,y+60);rr(-4,-10,8,44,3);fs('#d6453a',2.5);rr(-2,-40,4,30,1);fs('#c0c6d4',2);cx.restore();
+  cx.save();cx.translate(x+110,y+62);cx.rotate(-0.12);rr(-3,-8,6,46,2);fs('#8a5a3c',2.5);rr(-14,-22,28,14,3);fs('#7a8090',2.5);cx.restore();
+  cx.save();cx.translate(x+156,y+66);circle(0,0,22);cx.lineWidth=6;cx.strokeStyle='#e2a92e';cx.stroke();circle(0,0,22);cx.lineWidth=2;cx.strokeStyle=INK;cx.stroke();circle(0,0,15);cx.stroke();cx.restore();
+  for(const[px,py]of[[x+30,y+20],[x+70,y+16],[x+110,y+20],[x+156,y+40]]){circle(px,py,2.5);cx.fillStyle='#4a3020';cx.fill();}}
+ // a poster: Baron Blackout, wanted
+ {cx.save();cx.translate(910,300);cx.rotate(0.06);rr(-34,-46,68,92,3);fs('#f4e6c4',2.5);txt('WANTED',0,-34,13,'#8a2a2a','center',false,HEAD);rr(-24,-24,48,44,3);fs('#2a1f3e',2);
+  cx.fillStyle='#b07cff';circle(-8,-4,4);cx.fill();circle(8,-4,4);cx.fill();txt('BARON',0,32,10,'#3a2a1a','center',false,HEAD);circle(0,-44,3);cx.fillStyle='#c0503a';cx.fill();cx.restore();}
+ // hanging lamp
+ {line(700,0,700,34,2,'#3a2a1a');const g=cx.createRadialGradient(700,52,0,700,52,260);g.addColorStop(0,'rgba(255,230,160,0.35)');g.addColorStop(1,'rgba(255,230,160,0)');cx.fillStyle=g;cx.fillRect(440,0,520,330);
+  taPath([680,52,720,52,712,34,688,34]);fs('#3a6a5a',2.5);circle(700,54,6);cx.fillStyle='#fff6c0';cx.fill();}
+ // soft dark corners
+ const v=cx.createRadialGradient(W/2,H/2,200,W/2,H/2,600);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(20,10,5,0.4)');cx.fillStyle=v;cx.fillRect(0,0,W,H);});
+ cx.drawImage(SCR.shop,0,0);}
+// on top of the counter: wood grain, a brass bell, a jar of bolts and a cash register
+function drawShopCounter(){if(!SCR.counter)SCR.counter=lvLayer(W,H,()=>{
+ cx.strokeStyle='rgba(40,20,10,0.25)';cx.lineWidth=1.5;for(let y=446;y<H;y+=14){cx.beginPath();cx.moveTo(526,y);for(let x=526;x<=954;x+=40)cx.lineTo(x,y+Math.sin(x*0.05+y)*1.5);cx.stroke();}
+ for(let x=600;x<954;x+=110){cx.fillStyle='rgba(40,20,10,0.35)';cx.fillRect(x,436,3,104);}
+ {const x=880,y=414;rr(x-30,y-40,60,40,4);fs('#5a6a8a',3);rr(x-24,y-34,48,12,2);fs('#9fe0c8',2);txt('$',x+14,y-28,10,'#2a5a4a','center',false,HEAD);cx.fillStyle='#2a3048';for(let i=0;i<3;i++)for(let j=0;j<4;j++)cx.fillRect(x-22+j*11,y-18+i*6,8,4);rr(x-34,y-4,68,6,2);fs('#3a4058',2);}
+ {const x=820,y=414;cx.beginPath();cx.ellipse(x,y-2,14,4,0,0,TAU);fs('#8a6a2a',2);cx.beginPath();cx.arc(x,y-4,11,Math.PI,0);cx.closePath();fs('#e2b84a',2.5);circle(x,y-17,3);fs('#e2b84a',2);cx.fillStyle='rgba(255,255,255,0.5)';cx.fillRect(x-6,y-10,3,4);}
+ {const x=770,y=414;rr(x-14,y-34,28,34,6);cx.fillStyle='rgba(190,230,255,0.35)';cx.fill();cx.lineWidth=2.5;cx.strokeStyle=INK;cx.stroke();for(const[dx,dy]of[[-6,-8],[5,-12],[-2,-20],[6,-24],[-6,-28]]){drawScrap(x+dx,y+dy,4,dx);}rr(x-15,y-38,30,6,2);fs('#c0503a',2);}});
+ cx.drawImage(SCR.counter,0,0);}
+// blueprint paper with faint schematics, used behind the menus
+function drawBlueprintBG(){if(!SCR.bp)SCR.bp=lvLayer(W,H,()=>{const R=seeded(909);
+ const g=cx.createRadialGradient(W/2,H/2,100,W/2,H/2,640);g.addColorStop(0,'#2c2262');g.addColorStop(1,'#150f34');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.lineWidth=1;cx.strokeStyle='rgba(150,180,255,0.06)';cx.beginPath();for(let x=0;x<=W;x+=20){cx.moveTo(x+0.5,0);cx.lineTo(x+0.5,H);}for(let y=0;y<=H;y+=20){cx.moveTo(0,y+0.5);cx.lineTo(W,y+0.5);}cx.stroke();
+ cx.strokeStyle='rgba(150,180,255,0.12)';cx.beginPath();for(let x=0;x<=W;x+=100){cx.moveTo(x+0.5,0);cx.lineTo(x+0.5,H);}for(let y=0;y<=H;y+=100){cx.moveTo(0,y+0.5);cx.lineTo(W,y+0.5);}cx.stroke();
+ cx.strokeStyle='rgba(190,210,255,0.17)';cx.lineWidth=1.6;
+ for(const[x,y,r,n]of[[96,450,74,12],[196,500,40,9],[876,96,58,10],[930,190,30,8]]){gearPath(x,y,r,n,0.2);cx.stroke();circle(x,y,r*0.3);cx.stroke();cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(x-r-14,y);cx.lineTo(x+r+14,y);cx.moveTo(x,y-r-14);cx.lineTo(x,y+r+14);cx.stroke();cx.setLineDash([]);}
+ // Bolt drawn as a schematic, with measurements
+ cx.save();cx.translate(70,200);rr(0,0,72,56,18);cx.stroke();rr(10,16,52,24,10);cx.stroke();rr(8,66,56,40,12);cx.stroke();line(20,106,20,136,1.6,'rgba(190,210,255,0.17)');line(52,106,52,136,1.6,'rgba(190,210,255,0.17)');cx.beginPath();cx.moveTo(36,0);cx.lineTo(28,-22);cx.stroke();circle(28,-28,6);cx.stroke();
+ cx.beginPath();cx.moveTo(-14,0);cx.lineTo(-14,136);cx.moveTo(-18,0);cx.lineTo(-10,0);cx.moveTo(-18,136);cx.lineTo(-10,136);cx.stroke();cx.restore();
+ cx.save();cx.translate(780,330);cx.beginPath();cx.moveTo(0,0);cx.lineTo(60,0);cx.lineTo(60,40);cx.lineTo(120,40);cx.moveTo(60,40);cx.lineTo(60,90);cx.lineTo(140,90);cx.stroke();for(const[x,y]of[[0,0],[120,40],[140,90],[60,90]]){circle(x,y,4);cx.stroke();}rr(80,60,40,24,3);cx.stroke();cx.restore();
+ cx.save();cx.translate(860,470);bolt(0,0,3);cx.stroke();cx.restore();
+ cx.font=font(12,BODY);cx.fillStyle='rgba(190,210,255,0.28)';cx.textAlign='left';cx.textBaseline='middle';cx.fillText('BOLT MK-II  (scale 1:4)',40,360);cx.fillText('GEAR TRAIN  A-12',40,560-40);cx.fillText('CIRCUIT 7  •  rev. 3',780,450);
+ rr(W-210,H-70,190,52,3);cx.stroke();cx.beginPath();cx.moveTo(W-210,H-44);cx.lineTo(W-20,H-44);cx.moveTo(W-110,H-70);cx.lineTo(W-110,H-18);cx.stroke();cx.fillText('GIZMO WORKS',W-200,H-57);cx.fillText('SHEET 1/1',W-100,H-57);cx.fillText('DRAWN: GRANDPA',W-200,H-31);
+ cx.strokeStyle='rgba(160,120,90,0.12)';cx.lineWidth=5;circle(310,110,34);cx.stroke();cx.lineWidth=2;circle(318,104,36);cx.stroke();});
+ cx.drawImage(SCR.bp,0,0);}
+// extras for the comic results background: confetti, gears and little bolts
+function halftoneExtra(){const R=seeded(717);
+ for(let i=0;i<60;i++){const x=R()*W,y=R()*H;cx.save();cx.translate(x,y);cx.rotate(R()*TAU);cx.fillStyle=['rgba(255,255,255,0.55)','rgba(127,247,255,0.5)','rgba(255,79,123,0.5)','rgba(90,60,200,0.35)'][i%4];if(i%3)cx.fillRect(-5,-2,10,4);else{taPath([0,-5,5,4,-5,4]);cx.fill();}cx.restore();}
+ cx.fillStyle='rgba(255,255,255,0.14)';for(const[x,y,r]of[[80,80,44],[880,460,52],[900,90,30],[60,470,34]]){gearPath(x,y,r,9,R());cx.fill();}
+ for(let i=0;i<10;i++){cx.save();cx.translate(R()*W,R()*H);cx.rotate(R()*TAU);bolt(0,0,1.2);cx.fillStyle='rgba(255,255,255,0.3)';cx.fill();cx.restore();}
+ const v=cx.createRadialGradient(W/2,H/2,240,W/2,H/2,640);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(120,20,40,0.28)');cx.fillStyle=v;cx.fillRect(0,0,W,H);}
 
 // ======================================================================
 //  SCENES + MAIN LOOP
