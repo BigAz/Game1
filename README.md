@@ -30,6 +30,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Animated title screen: Bolt and Rivet on a stack of crushed cars at sunset, with a swinging crane magnet, junk heaps, a scrapped robot whose eye still flickers, a neon SCRAP sign with chasing bulbs, a fire barrel, a TV playing a test card and scrap rats scurrying past
 - Detailed boss arenas: Grandpa's training yard with his garage, Rustjaw's junkyard with a crane and scrap heaps, the Sparkwell power plant with cooling towers, the ivy-covered Clock Tower, a rainy city skyline for Blackout Tower, a palm-island beach with a lighthouse, an aurora night on Glacier Isle and the circuit-board Cloud Citadel. They are drawn once when a fight starts, so fights run just as fast
 - Detailed run 'n gun scenery: scrap heaps, cranes and a crusher plant in Scrapyard Sprint, a lit-up city and steaming cooling towers in Power Line Run, islands, a lighthouse and a surf shack on Coral Coast, and snowy pines, a ski lift and a cabin on Frosty Peaks, plus textured ground and new roadside props
+- Detailed world map and islands: grassy ground with flowers, clover and pebbles, foamy shores and deeper water, fruit trees, mossy rocks, berry bushes, shingled roofs, window boxes full of flowers, thatched huts and snowy log cabins
 
 ## Controls
 These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.
