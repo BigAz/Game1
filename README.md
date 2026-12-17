@@ -26,6 +26,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
+- Arcade TV filter (old-TV scanlines, like a VHS tape) is on by default; switch it off in Options if you like a sharper picture
 
 ## Controls
 These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.

@@ -37,11 +37,13 @@ let gt=0,shake=0,hitStop=0,muted=false,LOW=false,PRACTICE=false;
 try{document.fonts.load('40px "Lilita One"');document.fonts.load('800 20px "Nunito"');document.fonts.load('20px "Cousine"');}catch(e){}
 
 // ---------------------------------------------------------------- options
-let OPT={music:0.7,sfx:0.8,shake:true,crt:false,gfx:'auto',shoot:'tap'};
-try{const o=JSON.parse(localStorage.getItem('bb2_opt')||'null');if(o&&typeof o==='object')OPT=Object.assign(OPT,o);}catch(e){}
+let OPT={music:0.7,sfx:0.8,shake:true,crt:true,gfx:'auto',shoot:'tap'},optOld=false;
+try{const o=JSON.parse(localStorage.getItem('bb2_opt')||'null');if(o&&typeof o==='object'){OPT=Object.assign(OPT,o);optOld=!(o.optv>=1);}}catch(e){}
 delete OPT.fire;if(!['tap','hold','auto'].includes(OPT.shoot))OPT.shoot='tap';
 const SHOOT_MODES=['tap','hold','auto'],SHOOT_NAME={tap:'TAP OR HOLD',hold:'HOLD ONLY',auto:'AUTO-FIRE'};
 function cycleShoot(d){const i=SHOOT_MODES.indexOf(OPT.shoot);OPT.shoot=SHOOT_MODES[(i+(d<0?2:1))%3];}
+// the Arcade TV (VHS) filter starts ON. Older saved settings get it switched on once; after that your choice is remembered
+OPT.optv=1;if(optOld){OPT.crt=true;saveOpt();}
 LOW=OPT.gfx==='fast';
 function saveOpt(){try{localStorage.setItem('bb2_opt',JSON.stringify(OPT));}catch(e){}}
 
