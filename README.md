@@ -14,8 +14,9 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Battle start-up animation (players drop in, the boss makes an entrance, a name card sweeps in, the boss taunts you)
 - Bosses with feelings: their faces and bodies wind up before every attack, shout when they fire, laugh when they hit you, flinch when you land a lot of shots and sweat when they're about to lose a phase
 - A short story (about 5 seconds) every time a boss reaches a new phase: it gets hurt, can't believe it, shows how it feels about that, gets angry, says so, and powers up
-- Shop with blasters, chips and supers. After your first purchase, Sprocket the shopkeeper walks you to your loadout and shows you how to equip it
-- Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 5 more. Upgrades cost 1 to 3 bolts (24 for the whole shop), so you need to find almost every bolt to buy everything
+- Shop with four tabs: blasters, chips, supers and ULTIMATES. After your first purchase, Sprocket the shopkeeper walks you to your loadout and shows you how to equip it
+- 5-bar super meter (like Cuphead's cards): each full bar fires your super, and when all 5 bars are full, the Super button fires your ultimate instead. Ultimates: Giga Beam (free), Thunder Storm, Drone Squad and EMP Burst
+- Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 5 more. Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 25 bolts you have to pick your favorites
 - A "YOU GOT 2 BOLTS!" card pops up whenever someone gives you bolts, and a "YOU GOT A BOLT!" banner pops up for each one you grab in a course. Bolts you grab stay yours even if you crash
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
@@ -29,7 +30,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 | Jump | Z or Space | F or Space | L |
 | Shoot (hold, or tap for nonstop fire) | X | G | ; |
 | Dash | C | H | ' |
-| Super | V | T | P |
+| Super / Ultimate | V | T | P |
 | Swap blaster | E | R | O |
 | Lock aim | Shift | Q | / |
 
