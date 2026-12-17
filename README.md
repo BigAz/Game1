@@ -8,7 +8,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Explorable overworld with townsfolk and locked areas
 - Three areas to explore: Sprocketville Valley, Tidebolt Isle and Glacier Isle, linked by a ferry
 - 7 bosses with 3 phases each (including the final boss), plus a training yard
-- 4 side-scrolling run 'n gun courses (checkered flags on the map): Scrapyard Sprint, Power Line Run, Coral Coast and Frosty Peaks, each with its own enemies, a hazard (zap pads, water spouts that launch you sky high, falling icicles) and 5 hidden bolts
+- 4 long, tough side-scrolling run 'n gun courses (checkered flags on the map): Scrapyard Sprint, Power Line Run, Coral Coast and Frosty Peaks. Each one is packed with enemies (blaster bots that stop and shoot, chargers, diving flyers, bombers, turrets), surprise flyers that swoop in from the edges, crumbling ledges, its own hazard (zap pads, falling crates, coconuts and icicles, water spouts that launch you sky high) and 5 hidden bolts
   - Madame Megavolt's levitation discs break in her last phase: she keeps crashing to the floor and electrifying it, so get up on the platforms!
   - The Overclock is the face of the Clock Tower. You fight him from ledges outside the tower with no floor, and in his last phase he breaks ledges and spins his laser all the way around
 - Battle start-up animation (players drop in, the boss makes an entrance, a name card sweeps in, the boss taunts you)
