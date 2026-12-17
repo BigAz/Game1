@@ -18,21 +18,23 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - 5-bar super meter (like Cuphead's cards): each full bar fires your super, and when all 5 bars are full, the Super button fires your ultimate instead. Ultimates: Giga Beam (free), Thunder Storm, Drone Squad and EMP Burst
 - Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 7 more (Grandpa gives 3). Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 27 bolts you have to pick your favorites
 - Course bolts only count when you reach the finish line: grab one and you are just holding it, and if you crash or quit it goes back to its hiding spot. Finish the course and a "YOU GOT 3 BOLTS!" card pops up (the same card pops up when townsfolk give you bolts)
-- 1 or 2 players on one keyboard, or gamepads
+- 1 or 2 players on one keyboard, or gamepads, with every key and button changeable on the Controls screen
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
 
 ## Controls
-| Action | 1 player | Player 1 (co-op) | Player 2 (co-op) |
-|---|---|---|---|
-| Move / aim | Arrows or WASD | WASD | Arrows |
-| Jump | Z or Space | F or Space | L |
-| Shoot (hold, or tap for nonstop fire) | X | G | ; |
-| Dash | C | H | ' |
-| Super / Ultimate | V | T | P |
-| Swap blaster | E | R | O |
-| Lock aim | Shift | Q | / |
+These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.
+
+| Action | 1 player | Player 1 (co-op) | Player 2 (co-op) | Gamepad |
+|---|---|---|---|---|
+| Move / aim | Arrows or WASD | WASD | Arrows | Stick or D-pad |
+| Jump | Z or Space | F or Space | L | A |
+| Shoot (hold, or tap for nonstop fire) | X or J | G | ; | X or RT |
+| Dash | C or K | H | ' | B |
+| Super / Ultimate | V or L | T | P | Y |
+| Swap blaster | E or Tab | R | O | RB |
+| Lock aim | Shift | Q | / | LB or LT |
 
 Hold the shoot button to fire, or tap it once to keep firing nonstop and tap it again to stop. Nonstop fire helps on laptop and Chromebook keyboards that can't register three keys at once, because you only need to move and jump. Options also has Hold Only (classic) and Auto-Fire.
 

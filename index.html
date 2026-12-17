@@ -53,14 +53,20 @@ addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(typeof onFocusLost==='function')onFocusLost();});
 cv.addEventListener('pointerdown',()=>{cv.focus();Snd.unlock();});
 
-const BIND={
- solo:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],
-  jump:['KeyZ','Space','KeyF','KeyL','KeyK'],shoot:['KeyX','KeyG','Semicolon','KeyJ'],dash:['KeyC','KeyH','Quote'],
-  super:['KeyV','KeyT','KeyP','KeyI'],swap:['KeyE','KeyR','KeyO','Tab'],lock:['ShiftLeft','ShiftRight','KeyQ','Slash']},
- p1:{left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['KeyF','Space'],shoot:['KeyG'],dash:['KeyH'],super:['KeyT'],swap:['KeyR'],lock:['KeyQ']},
- p2:{left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['KeyL'],shoot:['Semicolon'],dash:['Quote'],super:['KeyP'],swap:['KeyO'],lock:['Slash']}
-};
-const PADB={left:['left'],right:['right'],up:['up'],down:['down'],jump:['a'],shoot:['x','rt'],dash:['b'],super:['y'],swap:['rb'],lock:['lb','lt']};
+// Key bindings: every action has 2 slots ('' = empty). Players can change them on the Controls screen;
+// changes are saved in OPT.binds and laid over these defaults.
+const ACTS=['left','right','up','down','jump','shoot','dash','super','swap','lock'];
+const BIND_DEF={
+ solo:{left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['KeyZ','Space'],shoot:['KeyX','KeyJ'],dash:['KeyC','KeyK'],super:['KeyV','KeyL'],swap:['KeyE','Tab'],lock:['ShiftLeft','ShiftRight']},
+ p1:{left:['KeyA',''],right:['KeyD',''],up:['KeyW',''],down:['KeyS',''],jump:['KeyF','Space'],shoot:['KeyG',''],dash:['KeyH',''],super:['KeyT',''],swap:['KeyR',''],lock:['KeyQ','']},
+ p2:{left:['ArrowLeft',''],right:['ArrowRight',''],up:['ArrowUp',''],down:['ArrowDown',''],jump:['KeyL',''],shoot:['Semicolon',''],dash:['Quote',''],super:['KeyP',''],swap:['KeyO',''],lock:['Slash','']}};
+const PADB_DEF={left:['left',''],right:['right',''],up:['up',''],down:['down',''],jump:['a',''],shoot:['x','rt'],dash:['b',''],super:['y',''],swap:['rb',''],lock:['lb','lt']};
+const BIND={solo:{},p1:{},p2:{}},PADB={};
+const okPair=v=>Array.isArray(v)&&v.length===2&&v.every(k=>typeof k==='string')&&v.some(Boolean);
+function applyBinds(){const cb=OPT.binds||{};for(const s in BIND_DEF)for(const a of ACTS){const v=cb[s]&&cb[s][a];BIND[s][a]=okPair(v)?v.slice():BIND_DEF[s][a].slice();}
+ for(const a of ACTS){const v=cb.pad&&cb.pad[a];PADB[a]=okPair(v)?v.slice():PADB_DEF[a].slice();}}
+function saveBinds(){OPT.binds={solo:BIND.solo,p1:BIND.p1,p2:BIND.p2,pad:PADB};saveOpt();}
+applyBinds();
 const PADS=[{cur:{},prev:{},on:false},{cur:{},prev:{},on:false}];
 function pollPads(){
  let gps=[];try{gps=navigator.getGamepads?Array.from(navigator.getGamepads()):[];}catch(e){gps=[];}
@@ -88,16 +94,24 @@ const pAny=bn=>padHit(0,bn)||padHit(1,bn);
 const MI={
  up:()=>kAny('ArrowUp','KeyW')||pAny('up'),down:()=>kAny('ArrowDown','KeyS')||pAny('down'),
  left:()=>kAny('ArrowLeft','KeyA')||pAny('left'),right:()=>kAny('ArrowRight','KeyD')||pAny('right'),
- ok:()=>kAny('Enter','Space','KeyZ','KeyF','KeyL','KeyK')||pAny('a'),
+ ok:()=>kAny('Enter','Space','KeyZ','KeyF','KeyL','KeyK',...BIND.solo.jump,...BIND.p1.jump,...BIND.p2.jump)||PADB.jump.some(pAny)||pAny('a'),
  back:()=>kAny('Escape','Backspace')||pAny('b'),
  pause:()=>kAny('Escape','Enter')||pAny('start')
 };
 const anyJump=()=>CTL.some(c=>c.hit('jump'))||kAny('Enter');
-const KEYLBL={solo:{jump:'Z',shoot:'X',dash:'C',super:'V',swap:'E',lock:'Shift',move:'Arrows / WASD'},
- p1:{jump:'F/Space',shoot:'G',dash:'H',super:'T',swap:'R',lock:'Q',move:'WASD'},
- p2:{jump:'L',shoot:';',dash:"'",super:'P',swap:'O',lock:'/',move:'Arrows'}};
-const PADLBL={jump:'A',shoot:'X',dash:'B',super:'Y',swap:'RB',lock:'LB',move:'Stick'};
-function keyLbl(a,pi=0){const c=CTL[pi]||CTL[0];const pad=c.pads.some(i=>PADS[i].on);const k=KEYLBL[c.scheme][a];return pad?`${k} / ${PADLBL[a]}`:k;}
+// readable names for key codes and gamepad buttons
+const KEYNAME={Space:'Space',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',
+ ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Semicolon:';',Quote:"'",Slash:'/',Backslash:'\\',Comma:',',Period:'.',Minus:'-',Equal:'=',
+ BracketLeft:'[',BracketRight:']',Backquote:'`',Tab:'Tab',CapsLock:'Caps',Backspace:'Backspace',Delete:'Del',Insert:'Ins',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDn',IntlBackslash:'\\'};
+function keyName(c){if(!c)return'—';if(KEYNAME[c])return KEYNAME[c];if(/^Key[A-Z]$/.test(c))return c.slice(3);if(/^Digit\d$/.test(c))return c.slice(5);if(/^Numpad/.test(c))return'Num '+c.slice(6);return c;}
+const PADNAME={a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',lt:'LT',rt:'RT',back:'Back',start:'Start',up:'D-pad ↑',down:'D-pad ↓',left:'D-pad ←',right:'D-pad →'};
+const padName=b=>b?PADNAME[b]||b:'—';
+const bindName=(s,a)=>keyName(BIND[s][a].find(Boolean));
+const padBindName=a=>padName(PADB[a].find(Boolean));
+function moveName(s){const f=a=>BIND[s][a].filter(Boolean),has=set=>['left','right','up','down'].every((a,i)=>f(a).includes(set[i]));
+ const wasd=has(['KeyA','KeyD','KeyW','KeyS']),arr=has(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+ if(wasd&&arr)return'Arrows / WASD';if(wasd)return'WASD';if(arr)return'Arrows';return['left','right','up','down'].map(a=>keyName(f(a)[0])).join(' ');}
+function keyLbl(a,pi=0){const c=CTL[pi]||CTL[0];const pad=c.pads.some(i=>PADS[i].on);const k=a==='move'?moveName(c.scheme):bindName(c.scheme,a);return pad?`${k} / ${a==='move'?'Stick':padBindName(a)}`:k;}
 
 // ---------------------------------------------------------------- sound
 const Snd={ctx:null,master:null,sfx:null,mus:null,nb:null,
@@ -1587,7 +1601,7 @@ function updEShots(dt){const X0=F.lvl?F.camX:0;for(const e of eShots){if(e.upd)e
  keep(eShots,e=>e.life>0);}
 
 // ---------------------------------------------------------------- tutorial
-const moveLbl=()=>players.length>1?'WASD (P1) / Arrows (P2)':keyLbl('move',0);
+const moveLbl=()=>players.length>1?`${keyLbl('move',0)} (P1) / ${keyLbl('move',1)} (P2)`:keyLbl('move',0);
 const k2=a=>players.length>1?`${keyLbl(a,0)} (P1) / ${keyLbl(a,1)} (P2)`:keyLbl(a,0);
 function spawnBalloons(){[[250,150],[430,110],[600,170]].forEach(([x,y],i)=>shot({x,y,y0:y,r:18,kind:'balloon',col:['#ff4f7b','#ffe14a','#7ff7ff'][i],hp:1,harmless:true,life:9999,ph:i,upd(e,dt){e.ph+=dt;e.y=e.y0+Math.sin(e.ph*2)*10;}}));}
 const TUT=[
@@ -1702,17 +1716,17 @@ function drawFight(){const sh=OPT.shake&&shake>0?shake:0;if(F.ptx){cx.fillStyle=
  drawUltOverlay();drawFightHUD();drawCine();}
 
 // ---------------------------------------------------------------- pause
-function pauseItems(){return['Resume','Retry',`Music: ${Math.round(OPT.music*10)}/10`,`Sound: ${Math.round(OPT.sfx*10)}/10`,`Shooting: ${SHOOT_NAME[OPT.shoot]}`,F.key==='tutorial'?(PRACTICE?'Back to title':'Skip training'):'Exit to map'];}
-function ctlLines(){const pad=PADS[0].on||PADS[1].on;const l=s=>{const K=KEYLBL[s];return`${K.move} move · ${K.jump} jump · ${OPT.shoot==='auto'?'auto-fire':OPT.shoot==='tap'?K.shoot+' shoot (tap: nonstop)':K.shoot+' shoot'} · ${K.dash} dash · ${K.super} super · ${K.swap} swap · ${K.lock} lock aim`;};
- const out=players.length>1?['P1: '+l('p1'),'P2: '+l('p2')]:[l('solo')+' · Down duck'];if(pad)out.push(`Gamepad: A jump · ${OPT.shoot==='auto'?'auto-fire':OPT.shoot==='tap'?'X shoot (tap: nonstop)':'X shoot'} · B dash · Y super · RB swap · LB lock`);return out;}
-function pauseUpdate(){const n=6;if(MI.up()){F.psel=(F.psel+n-1)%n;blip();}if(MI.down()){F.psel=(F.psel+1)%n;blip();}
+function pauseItems(){return['Resume','Retry',`Music: ${Math.round(OPT.music*10)}/10`,`Sound: ${Math.round(OPT.sfx*10)}/10`,`Shooting: ${SHOOT_NAME[OPT.shoot]}`,'Change controls',F.key==='tutorial'?(PRACTICE?'Back to title':'Skip training'):'Exit to map'];}
+function ctlLines(){const pad=PADS[0].on||PADS[1].on;const l=(N,mv)=>`${mv} move · ${N('jump')} jump · ${OPT.shoot==='auto'?'auto-fire':OPT.shoot==='tap'?N('shoot')+' shoot (tap: nonstop)':N('shoot')+' shoot'} · ${N('dash')} dash · ${N('super')} super · ${N('swap')} swap · ${N('lock')} lock aim`;
+ const kb=s=>l(a=>bindName(s,a),moveName(s));const out=players.length>1?['P1: '+kb('p1'),'P2: '+kb('p2')]:[kb('solo')+` · ${bindName('solo','down')} duck`];if(pad)out.push('Gamepad: '+l(padBindName,'Stick'));return out;}
+function pauseUpdate(){const n=7;if(MI.up()){F.psel=(F.psel+n-1)%n;blip();}if(MI.down()){F.psel=(F.psel+1)%n;blip();}
  const it=F.psel;if(it===2||it===3){const k=it===2?'music':'sfx';const d=MI.left()?-1:MI.right()?1:0;if(d){OPT[k]=clamp(Math.round(OPT[k]*10+d)/10,0,1);Snd.vol();saveOpt();blip();}}
  if(it===4&&(MI.left()||MI.right()||MI.ok())){cycleShoot(MI.left()?-1:1);for(const p of players){p.fireOn=false;p.fPend=false;}saveOpt();blip();return;}
  if(MI.back()){F.paused=false;return;}
- if(MI.ok()){if(it===0)F.paused=false;else if(it===1){F.paused=false;F.over=true;Shutter.go(()=>F.lvl?startLevel(F.lvl.id,F.diff,true):startFight(F.key,F.diff,true));}else if(it===5){F.paused=false;F.over=true;if(PRACTICE)Shutter.go(()=>{endPractice();go('title');});else{if(F.key==='tutorial'&&!SAVE.clear.tutorial){SAVE.flags.skipTut=1;writeSave();}Shutter.go(()=>go('world'));}}}}
+ if(MI.ok()){if(it===0)F.paused=false;else if(it===1){F.paused=false;F.over=true;Shutter.go(()=>F.lvl?startLevel(F.lvl.id,F.diff,true):startFight(F.key,F.diff,true));}else if(it===5){go('controls',{back:sceneName});}else if(it===6){F.paused=false;F.over=true;if(PRACTICE)Shutter.go(()=>{endPractice();go('title');});else{if(F.key==='tutorial'&&!SAVE.clear.tutorial){SAVE.flags.skipTut=1;writeSave();}Shutter.go(()=>go('world'));}}}}
 function drawPause(){cx.fillStyle='rgba(10,6,30,0.65)';cx.fillRect(0,0,W,H);panel(W/2-360,52,720,450,'#241a4a',6);txt('PAUSED',W/2,94,40,'#ffe14a');
- pauseItems().forEach((s,i)=>{const on=F.psel===i,y=138+i*39;if(on){rr(W/2-175,y-19,350,38,12);fs('#3fa9f5',3);}txt(s,W/2,y,20,on?'#fff':'#cfc6ff','center',on,BODY);if(on&&(i>=2&&i<=4)){tri(W/2-150,y,7,'left');fs('#fff',0);tri(W/2+150,y,7,'right');fs('#fff',0);}});
- txt(`${F.def.title}  ·  ${F.lvl?"Run 'n Gun  ·  ":''}${DIFFS[F.diff].name}`,W/2,378,14,'#9a90c0','center',false,BODY);if(F.lvl&&F.got&&F.got.length&&!F.won)txt(`Retry or exit now and you lose the ${F.got.length} bolt${F.got.length>1?'s':''} you're holding!`,W/2,357,13,'#ffe14a','center',false,BODY);
+ pauseItems().forEach((s,i)=>{const on=F.psel===i,y=134+i*33;if(on){rr(W/2-175,y-16,350,32,12);fs('#3fa9f5',3);}txt(s,W/2,y,20,on?'#fff':'#cfc6ff','center',on,BODY);if(on&&(i>=2&&i<=4)){tri(W/2-150,y,7,'left');fs('#fff',0);tri(W/2+150,y,7,'right');fs('#fff',0);}});
+ txt(`${F.def.title}  ·  ${F.lvl?"Run 'n Gun  ·  ":''}${DIFFS[F.diff].name}`,W/2,378,14,'#9a90c0','center',false,BODY);if(F.lvl&&F.got&&F.got.length&&!F.won)txt(`Retry or exit now and you lose the ${F.got.length} bolt${F.got.length>1?'s':''} you're holding!`,W/2,361,13,'#ffe14a','center',false,BODY);
  rr(W/2-340,396,680,92,12);fs('#1a1238',0);txt('CONTROLS',W/2,412,13,'#ffe14a','center',false,BODY);const L=ctlLines();L.forEach((l,i)=>txt(l,W/2,436+i*20,13,'#fff','center',false,BODY));}
 
 const Fight={enter(a){if(a&&a.key)startFight(a.key,a.diff,a.retry);},
@@ -3396,14 +3410,53 @@ const Options={sel:0,back:'title',enter(a){this.back=(a&&a.back)||'title';this.s
  draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('OPTIONS',W/2,70,44,'#ffe14a');
   this.rows().forEach(([a,b],i)=>{const on=this.sel===i,y=128+i*52;rr(W/2-260,y-22,520,44,14);fs(on?'#fff4d6':'#2f2160',3);txt(a,W/2-236,y,20,on?INK:'#fff','left',false,BODY);if(b){txt(b,W/2+236,y,20,on?'#c2185b':'#ffe14a','right',false);if(on){cx.font=font(20);tri(W/2+236-cx.measureText(b).width-16,y,7,'left');fs(INK,0);}}});
   txt(this.sel===4?'Auto switches to Fast graphics if the game starts to lag. Fast = fewer effects, smoother play.':this.sel===5?{tap:'Hold shoot to fire, or TAP it once to keep firing nonstop (tap again to stop).',hold:'Classic: you only fire while you hold the shoot button.',auto:'Your blaster fires all the time, so you only need to move and jump.'}[OPT.shoot]:'Settings are shared by every save file.',W/2,H-40,14,'#9a90c0','center',false,BODY);}};
-const Controls={back:'title',enter(a){this.back=(a&&a.back)||'title';},
- update(){if(MI.back()||MI.ok())go(this.back);},
- draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('CONTROLS',W/2,44,40,'#ffe14a');
-  const col=(x,title,c,rows)=>{panel(x,80,290,370,'#2f2160',5);txt(title,x+145,108,20,c);rows.forEach(([a,b],i)=>{txt(a,x+18,144+i*28,15,'#cfc6ff','left',false,BODY);txt(b,x+272,144+i*28,15,'#fff','right',false,BODY);});};
-  col(20,'1 PLAYER (keyboard)','#7fd0ff',[['Move / aim','Arrows or WASD'],['Jump','Z or Space'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','X'],['Dash','C'],['Super','V'],['Swap blaster','E'],['Lock aim (hold)','Shift'],['Duck','Down'],['Drop through','Down + Jump'],['Pause / menu','Esc or Enter'],['Mute','M']]);
-  col(335,'2 PLAYERS (one keyboard)','#5ff0c0',[['','P1 (Bolt) · P2 (Rivet)'],['Move / aim','WASD · Arrows'],['Jump','F or Space · L'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','G · ;'],['Dash','H · \''],['Super','T · P'],['Swap blaster','R · O'],['Lock aim','Q · /'],['Map: talk / enter','your Jump key'],['Pause','Esc or Enter']]);
-  col(650,'GAMEPAD','#ffb347',[['Move / aim','Stick or D-pad'],['Jump','A'],OPT.shoot==='auto'?['Shoot','automatic']:[OPT.shoot==='tap'?'Shoot (hold or tap)':'Shoot (hold)','X or RT'],['Dash','B'],['Super','Y'],['Swap blaster','RB'],['Lock aim','LB or LT'],['Pause','Start'],['',''],['Pad 1 = P1,','pad 2 = P2']]);
-  txt({tap:'Tip: tap shoot once to fire nonstop, so you can jump and move without holding it. Tap again to stop.',hold:'Hold the shoot button to fire. You can change this in Options.',auto:'Auto-fire is ON, so blasters shoot by themselves. You can change it in Options.'}[OPT.shoot],W/2,H-62,14,'#ffe14a','center',false,BODY);txt('Press Esc to go back',W/2,H-34,16,'#fff','center',true,BODY);}};
+// ---------------------------------------------------------------- controls: pick a box, press Enter, press the new key
+const CT_TABS=[{s:'solo',name:'1 PLAYER',col:'#7fd0ff'},{s:'p1',name:'2P: PLAYER 1',col:'#5ff0c0'},{s:'p2',name:'2P: PLAYER 2',col:'#ffb347'},{s:'pad',name:'GAMEPAD',col:'#ff8fd0'}];
+const ACT_NAME={left:'Move left',right:'Move right',up:'Aim up',down:'Duck / aim down',jump:'Jump (and talk)',shoot:'Shoot',dash:'Dash',super:'Super / Ultimate',swap:'Swap blaster',lock:'Lock aim (hold)'};
+const KEY_RESERVED=new Set(['Escape','Enter','NumpadEnter','KeyM','MetaLeft','MetaRight','ContextMenu','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']);
+const PAD_BTNS=['a','b','x','y','lb','rb','lt','rt','back'];
+const PLAYER_NAME={solo:'1 Player',p1:'Player 1',p2:'Player 2',pad:'Gamepad'};
+const Controls={back:'title',
+ enter(a){this.back=(a&&a.back)||'title';this.tab=0;this.r=0;this.c=0;this.listen=null;this.msg='';this.msgT=0;},
+ sch(){return CT_TABS[this.tab].s;},
+ B(s){return s==='pad'?PADB:BIND[s];},
+ fixed(a){return this.sch()==='pad'&&['left','right','up','down'].includes(a);},
+ say(m){this.msg=m;this.msgT=3;},
+ // put key k in slot (s,a,c); if another action already uses it, the two swap
+ assign(s,a,c,k){const grp=s==='solo'?['solo']:s==='pad'?['pad']:['p1','p2'],old=this.B(s)[a][c];if(old===k){this.say('That key is already there.');return;}
+  const hits=[];for(const g of grp)for(const b of ACTS)for(let j=0;j<2;j++)if(this.B(g)[b][j]===k&&!(g===s&&b===a&&j===c))hits.push([g,b,j]);
+  for(const[g,b,j]of hits){const left=this.B(g)[b].filter((v,q)=>q!==j&&v);if(!old&&!left.length){this.say(`${s==='pad'?padName(k):keyName(k)} is the only ${ACT_NAME[b]} button for ${PLAYER_NAME[g]}. Change that one first!`);return false;}}
+  for(const[g,b,j]of hits)this.B(g)[b][j]=old;this.B(s)[a][c]=k;saveBinds();sfx(880,0.08,'square',0.05,1320);
+  if(hits.length){const[g,b]=hits[0];this.say(`Swapped! ${ACT_NAME[b]}${g!==s?' ('+PLAYER_NAME[g]+')':''} now uses ${old?(s==='pad'?padName(old):keyName(old)):'nothing in that box'}.`);}else this.say('Saved!');return true;},
+ update(dt){this.msgT=Math.max(0,this.msgT-dt);const s=this.sch(),n=ACTS.length;
+  if(this.listen){const L=this.listen;L.t+=dt;if(L.t<0.15)return;
+   if(kHit.Escape||pAny('start')||(s!=='pad'&&pAny('b'))){this.listen=null;tock();return;}
+   if(kHit.Backspace||kHit.Delete){const other=this.B(s)[L.a][1-L.c];if(!other){this.say('Every action needs at least one button.');}else{this.B(s)[L.a][L.c]='';saveBinds();this.say('Cleared.');}this.listen=null;tock();return;}
+   if(s==='pad'){const bn=PAD_BTNS.find(b=>pAny(b));if(bn){this.assign(s,L.a,L.c,bn);this.listen=null;}return;}
+   const k=Object.keys(kHit).find(q=>kHit[q]);if(!k)return;
+   if(KEY_RESERVED.has(k)){this.say(`${keyName(k)} is saved for menus (Esc, Enter and M). Pick another key.`);return;}
+   this.assign(s,L.a,L.c,k);this.listen=null;return;}
+  if(MI.back()){go(this.back);return;}
+  if(MI.up()){this.r=this.r<=-1?n:this.r-1;blip();}if(MI.down()){this.r=this.r>=n?-1:this.r+1;blip();}
+  if(MI.left()||MI.right()){const d=MI.left()?-1:1;if(this.r===-1){this.tab=(this.tab+d+CT_TABS.length)%CT_TABS.length;}else this.c=d<0?0:1;blip();}
+  if(MI.ok()){if(this.r===-1){this.tab=(this.tab+1)%CT_TABS.length;blip();}
+   else if(this.r===n){if(this.c===0){if(s==='pad')for(const a of ACTS)PADB[a]=PADB_DEF[a].slice();else for(const g of s==='solo'?['solo']:['p1','p2'])for(const a of ACTS)BIND[g][a]=BIND_DEF[g][a].slice();saveBinds();tock();this.say(s==='solo'||s==='pad'?'Back to the default buttons.':'Both 2-player layouts are back to their default keys.');}else go(this.back);}
+   else{const a=ACTS[this.r];if(this.fixed(a))this.say('Moving always uses the stick or the D-pad.');else{this.listen={a,c:this.c,t:0};tock();}}}},
+ draw(){cx.fillStyle='#241a4a';cx.fillRect(0,0,W,H);txt('CONTROLS',W/2,34,34,'#ffe14a');const s=this.sch(),T=CT_TABS[this.tab],n=ACTS.length,pad=s==='pad';
+  CT_TABS.forEach((t,i)=>{const on=this.tab===i,x=60+i*212;rr(x,58,200,34,12);fs(on?t.col:'#3a2f6a',3);txt(t.name,x+100,76,15,on?INK:'#cfc6ff','center',false);if(on&&this.r===-1){tri(x-12,75,7,'right');fs('#fff',0);}});
+  panel(60,104,840,348,'#2f2160',4);txt('ACTION',96,124,13,'#9a90c0','left',false,BODY);txt(pad?'BUTTON 1':'KEY 1',555,124,13,'#9a90c0','center',false,BODY);txt(pad?'BUTTON 2':'KEY 2',755,124,13,'#9a90c0','center',false,BODY);
+  ACTS.forEach((a,i)=>{const y=146+i*29,B=this.B(s)[a],sel=this.r===i;if(sel){rr(70,y-13,820,27,8);cx.fillStyle='rgba(255,255,255,0.08)';cx.fill();}
+   txt(ACT_NAME[a],96,y,16,sel?'#fff':'#cfc6ff','left',false,BODY);
+   if(this.fixed(a)){rr(470,y-11,370,23,7);fs('#241a4a',2);txt('Stick / D-pad (always)',655,y,14,'#8a80b0','center',false,BODY);return;}
+   for(let c=0;c<2;c++){const x=470+c*200,on=sel&&this.c===c,lis=this.listen&&this.listen.a===a&&this.listen.c===c;rr(x,y-11,170,23,7);fs(lis?'#ff4f7b':on?T.col:'#241a4a',on||lis?3:2);
+    txt(lis?'press a '+(pad?'button':'key')+'...':(pad?padName(B[c]):keyName(B[c])),x+85,y,15,lis?'#fff':on?INK:B[c]?'#fff':'#6a6090','center',false,BODY);}});
+  const ry=146+n*29+6;['Reset to default','Done'].forEach((l,c)=>{const on=this.r===n&&this.c===c,x=c?670:470;rr(x,ry-14,c?170:190,30,10);fs(on?(c?'#3fa9f5':'#ffe14a'):'#3a2f6a',3);txt(l,x+(c?85:95),ry+1,16,on?(c?'#fff':INK):'#cfc6ff','center',false);});
+  if(pad)txt(PADS[0].on||PADS[1].on?'Gamepad connected!':'No gamepad found. Plug one in and press a button.',96,ry+1,13,PADS[0].on||PADS[1].on?'#6be07b':'#8a80b0','left',false,BODY);
+  else if(s!=='solo')txt('Both players share one keyboard.',96,ry+1,13,'#8a80b0','left',false,BODY);
+  if(this.msgT>0){cx.globalAlpha=Math.min(1,this.msgT*2);txt(this.msg,W/2,470,15,'#ffe14a','center',false,BODY);cx.globalAlpha=1;}
+  const help=this.listen?`Press the new ${pad?'button':'key'} for "${ACT_NAME[this.listen.a]}"   ·   Backspace clears the box   ·   Esc cancels`:
+   `Pick a box and press Enter, then press the new ${pad?'button':'key'}. Taken keys swap places.   Shooting mode: ${SHOOT_NAME[OPT.shoot]} (in Options)`;
+  txt(help,W/2,498,14,this.listen?'#fff':'#cfc6ff','center',false,BODY);txt(this.listen?'':'Esc: back',W/2,522,13,'#8a80b0','center',false,BODY);}};
 
 // ======================================================================
 //  SCENES + MAIN LOOP
