@@ -17,7 +17,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Shop with four tabs: blasters, chips, supers and ULTIMATES. After your first purchase, Sprocket the shopkeeper walks you to your loadout and shows you how to equip it
 - 5-bar super meter (like Cuphead's cards): each full bar fires your super, and when all 5 bars are full, the Super button fires your ultimate instead. Ultimates: Giga Beam (free), Thunder Storm, Drone Squad and EMP Burst
 - Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 5 more. Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 25 bolts you have to pick your favorites
-- A "YOU GOT 2 BOLTS!" card pops up whenever someone gives you bolts, and a "YOU GOT A BOLT!" banner pops up for each one you grab in a course. Bolts you grab stay yours even if you crash
+- Course bolts only count when you reach the finish line: grab one and you are just holding it, and if you crash or quit it goes back to its hiding spot. Finish the course and a "YOU GOT 3 BOLTS!" card pops up (the same card pops up when townsfolk give you bolts)
 - 1 or 2 players on one keyboard, or gamepads
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)

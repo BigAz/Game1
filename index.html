@@ -1712,7 +1712,7 @@ function pauseUpdate(){const n=6;if(MI.up()){F.psel=(F.psel+n-1)%n;blip();}if(MI
  if(MI.ok()){if(it===0)F.paused=false;else if(it===1){F.paused=false;F.over=true;Shutter.go(()=>F.lvl?startLevel(F.lvl.id,F.diff,true):startFight(F.key,F.diff,true));}else if(it===5){F.paused=false;F.over=true;if(PRACTICE)Shutter.go(()=>{endPractice();go('title');});else{if(F.key==='tutorial'&&!SAVE.clear.tutorial){SAVE.flags.skipTut=1;writeSave();}Shutter.go(()=>go('world'));}}}}
 function drawPause(){cx.fillStyle='rgba(10,6,30,0.65)';cx.fillRect(0,0,W,H);panel(W/2-360,52,720,450,'#241a4a',6);txt('PAUSED',W/2,94,40,'#ffe14a');
  pauseItems().forEach((s,i)=>{const on=F.psel===i,y=138+i*39;if(on){rr(W/2-175,y-19,350,38,12);fs('#3fa9f5',3);}txt(s,W/2,y,20,on?'#fff':'#cfc6ff','center',on,BODY);if(on&&(i>=2&&i<=4)){tri(W/2-150,y,7,'left');fs('#fff',0);tri(W/2+150,y,7,'right');fs('#fff',0);}});
- txt(`${F.def.title}  ·  ${F.lvl?"Run 'n Gun  ·  ":''}${DIFFS[F.diff].name}`,W/2,378,14,'#9a90c0','center',false,BODY);
+ txt(`${F.def.title}  ·  ${F.lvl?"Run 'n Gun  ·  ":''}${DIFFS[F.diff].name}`,W/2,378,14,'#9a90c0','center',false,BODY);if(F.lvl&&F.got&&F.got.length&&!F.won)txt(`Retry or exit now and you lose the ${F.got.length} bolt${F.got.length>1?'s':''} you're holding!`,W/2,357,13,'#ffe14a','center',false,BODY);
  rr(W/2-340,396,680,92,12);fs('#1a1238',0);txt('CONTROLS',W/2,412,13,'#ffe14a','center',false,BODY);const L=ctlLines();L.forEach((l,i)=>txt(l,W/2,436+i*20,13,'#fff','center',false,BODY));}
 
 const Fight={enter(a){if(a&&a.key)startFight(a.key,a.diff,a.retry);},
@@ -1766,7 +1766,7 @@ const Crash={enter(){this.t=0;this.sel=0;this.done=false;Music.play('crash');if(
   const x=130,y=50,w=700,h=440,G='#36e07a';rr(x,y,w,h,18);fs('#0b1710',6);rr(x+12,y+12,w-24,h-24,10);cx.strokeStyle='rgba(54,224,122,0.6)';cx.lineWidth=2;cx.stroke();
   cx.fillStyle='rgba(54,224,122,0.05)';for(let yy=y+14;yy<y+h-14;yy+=4)cx.fillRect(x+14,yy,w-28,1);
   const flick=Math.sin(gt*40)>-0.9?1:0.6;cx.globalAlpha=flick;txt('SYSTEM CRASH',x+w/2,y+52,44,'#ff4f7b');cx.globalAlpha=1;
-  const lines=this.lv?[`> UNIT ......... ${this.unit} [OFFLINE]`,`> CAUSE ........ ${this.cause}`,`> COURSE ....... ${F.lvl.name}`,`> DISTANCE ..... ${Math.round(this.prog*100)}%   BOLTS: ${F.bolts.filter(b=>b.got||b.had).length}/5`]:[`> UNIT ......... ${this.unit} [OFFLINE]`,`> CAUSE ........ ${this.cause}`,`> TARGET ....... ${boss.name}`,this.last?`> DAMAGE DEALT . ??% (MADE IT TO PHASE ${this.short?2:3}!)`:`> DAMAGE DEALT . ${Math.round(this.prog*100)}%`];
+  const lines=this.lv?[`> UNIT ......... ${this.unit} [OFFLINE]`,`> CAUSE ........ ${this.cause}`,`> COURSE ....... ${F.lvl.name}`,`> DISTANCE ..... ${Math.round(this.prog*100)}%`+(F.got.length?`   BOLTS LOST: ${F.got.length}`:`   BOLTS: ${F.bolts.filter(b=>b.had).length}/5`)]:[`> UNIT ......... ${this.unit} [OFFLINE]`,`> CAUSE ........ ${this.cause}`,`> TARGET ....... ${boss.name}`,this.last?`> DAMAGE DEALT . ??% (MADE IT TO PHASE ${this.short?2:3}!)`:`> DAMAGE DEALT . ${Math.round(this.prog*100)}%`];
   let budget=Math.floor(this.t*70);lines.forEach((l,i)=>{const s=l.slice(0,Math.max(0,budget));budget-=l.length;txt(s,x+40,y+104+i*28,17,G,'left',false,MONO);});
   const wy=y+250,wx0=x+60,wx1=x+w-60,pu=easeOut(clamp((this.t-0.8)/0.8,0,1))*this.prog;
   line(wx0,wy,wx1,wy,6,'#1d3a28');line(wx0,wy,wx0+(wx1-wx0)*pu,wy,6,G);
@@ -1777,7 +1777,7 @@ const Crash={enter(){this.t=0;this.sel=0;this.done=false;Music.play('crash');if(
   const opts=['RETRY','BACK TO MAP'];opts.forEach((o,i)=>{const on=this.sel===i,bx=x+w/2-230+i*250,by=y+h-70,bw=210;rr(bx,by,bw,44,10);fs(on?G:'#0b1710',3);txt(on?`[ ${o} ]`:o,bx+bw/2,by+22,18,on?'#0b1710':G,'center',false,MONO);});
   txt('R: retry',x+w-30,y+h-16,11,'rgba(54,224,122,0.6)','right',false,MONO);
   if(this.lv)drawCrack(this.crack,jt,y+14,y+236);else drawCrack(this.crack,jt,y+14,y+h-92);cx.restore();}};
-const LV_TIPS=['Bolts you grab are yours to keep, even if you crash!','Falling in a pit costs one battery. Look before you leap!','Turrets glow right before they fire. Jump or dash through the shot!','Dash makes you untouchable for a split second. Zip right through a bot!','Flying bots swoop toward you. Aim up with UP and blast them first.','Spring Boots (a double jump) make the gaps much easier.','Seeker shots curve toward the nearest bot all by themselves.','Missed a bolt? Replay the course. The ones you found stay found.','Blaster bots stop to shoot. Jump over the shot, or dash right through it!','A charging bot shows a red ! first. Jump over it when it rushes you!','Crumbly ledges fall apart a moment after you land. Keep moving!','A red ! at the edge of the screen means a flyer is about to swoop in.','Bombers drop bombs right where you stand. Keep moving, or shoot the bomb!','Too tough? Chill difficulty gives you an extra battery and slower enemies.'];
+const LV_TIPS=['Bolts only count once you reach the finish line. Crash, and they go back to their hiding spots!','Falling in a pit costs one battery. Look before you leap!','Turrets glow right before they fire. Jump or dash through the shot!','Dash makes you untouchable for a split second. Zip right through a bot!','Flying bots swoop toward you. Aim up with UP and blast them first.','Spring Boots (a double jump) make the gaps much easier.','Seeker shots curve toward the nearest bot all by themselves.','Missed a bolt? Replay the course. Bolts you already kept stay found.','Blaster bots stop to shoot. Jump over the shot, or dash right through it!','A charging bot shows a red ! first. Jump over it when it rushes you!','Crumbly ledges fall apart a moment after you land. Keep moving!','A red ! at the edge of the screen means a flyer is about to swoop in.','Bombers drop bombs right where you stand. Keep moving, or shoot the bomb!','Too tough? Chill difficulty gives you an extra battery and slower enemies.'];
 
 // ---------------------------------------------------------------- results (win) screen
 function computeResults(){const k=F.key,def=F.def,prev=SAVE.clear[k];
@@ -2204,6 +2204,7 @@ function npcTalk(id){const c=cellCount(),won=!!SAVE.clear.baron,first=!SAVE.talk
  case'kid':
   return{lines:[L('kid',"Psst! Want to know how to get bolts? Not from bosses. Those big lugs are totally broke!"),
    L('kid',"Bolts are hidden in the run 'n gun courses, five in each one. Look for the checkered flags on the map!"),
+   L('kid','But you only get to keep them if you make it all the way to the finish line. Crash, and they go right back!'),
    L('kid','Some folks around here might give you a bolt if you talk to them. Not me, though. I\'m saving up for a jetpack.')]};
  case'fizz':
   return{gift:first?ECON.gifts.fizz:0,lines:[L('fizz','Bzzt! Ice-cold coolant? ...No? Fine.'),L('fizz','Madame Megavolt loves the spotlight. When a glowing column flashes on the floor, MOVE. Lightning is coming!'),...(first?[L('fizz','Here, you can have the bolt stuck in my coin slot. It was making me rattle.')]:[])]};
@@ -2897,10 +2898,12 @@ function startLevel(id,diff,retry){const L=LEVELS[id];
 // ---------------------------------------------------------------- update
 function lvFall(p,dt){p.vy=Math.min(p.vy+2100*dt,1100);const prevB=p.y+p.h;p.y+=p.vy*dt;p.onG=false;
  for(const pl of plats){if(p.vy>=0&&prevB<=pl.y+1&&p.y+p.h>=pl.y&&p.x+p.w>pl.x&&p.x<pl.x+pl.w){p.y=pl.y-p.h;p.vy=0;p.onG=true;break;}}p.run+=dt;p.squash*=Math.pow(0.001,dt);}
-function lvCollect(b){const sv=lvSave(F.lvl.id);b.got=true;sv.got[b.i]=1;SAVE.scrap++;writeSave();F.got.push(b.i);
+// grabbing a bolt only holds onto it: it becomes yours when you cross the finish line (crash or quit and it's lost)
+function lvCollect(b){b.got=true;F.got.push(b.i);
  burst(b.x,b.y,26,'#ffe14a',300,0.6,5,200);burst(b.x,b.y,10,'#fff',200,0.4,3,0);floatText('+1',b.x,b.y-30,22,'#ffe14a',1);
  [988,1318,1568].forEach((f,i)=>setTimeout(()=>sfx(f,0.12,'square',0.06),i*70));
  F.pops.push({t:0,n:F.bolts.filter(q=>q.got||q.had).length});}
+function lvBank(){const sv=lvSave(F.lvl.id);let n=0;for(const i of F.got){if(!sv.got[i]){sv.got[i]=1;SAVE.scrap++;n++;}}writeSave();return n;}
 function levelUpdate(dt){
  if(hitStop>0){hitStop-=dt;return;}
  const L=F.lvl;F.intro+=dt;if(!F.won&&!F.lose&&F.intro>0.6)F.time+=dt;
@@ -2943,7 +2946,7 @@ function levelUpdate(dt){
  for(const b of F.bolts){if(b.got||b.had)continue;for(const p of players){if(p.down)continue;if(circRect(b.x,b.y,24,hurtbox(p))){lvCollect(b);break;}}}
  for(const q of F.pops)q.t+=dt;keep(F.pops,q=>q.t<2.2);
  // the finish line
- if(!F.won&&!F.lose&&alive.some(p=>p.x+15>=L.goal)){F.won=true;F.wonT=0;Music.play('victory');shakeIt(8);comic('FINISH!',F.camX+W/2,200,74,'#ffe14a',2,'#3fa9f5');
+ if(!F.won&&!F.lose&&alive.some(p=>p.x+15>=L.goal)){F.won=true;F.wonT=0;F.banked=lvBank();Music.play('victory');shakeIt(8);comic('FINISH!',F.camX+W/2,200,74,'#ffe14a',2,'#3fa9f5');
   for(const e of eShots)if(e.enemy){burst(e.x,e.y,14,e.col,260,0.5,5);}eShots=[];for(let i=0;i<5;i++)setTimeout(()=>burst(L.goal+rnd(-60,60),rnd(160,300),20,pick(['#ffe14a','#ff4f7b','#7ff7ff','#6be07b']),300,0.8,5,200),i*160);}
  if(F.won){F.wonT+=dt;if(F.wonT>2.3&&!F.over){F.over=true;Shutter.go(()=>go('lvlres'));}}
  if(F.lose){F.loseT+=dt;if(F.loseT>1.8&&!F.over){F.over=true;go('crash');}}
@@ -3042,7 +3045,9 @@ function drawLevel(){const L=F.lvl,th=L.theme,A=lvArt(th),cam=Math.round(F.camX)
 function drawLevelHUD(){const L=F.lvl;
  // bolts found on this course
  rr(14,10,236,52,16);fs('rgba(36,26,74,0.88)',3);txt(L.name,30,24,14,'#ffe14a','left',false,BODY);
- F.bolts.forEach((b,i)=>{const x=36+i*40,y=45,have=b.got||b.had;if(have){cx.globalAlpha=b.had&&!b.got?0.55:1;drawScrap(x,y,11,b.got?gt:0);cx.globalAlpha=1;}else{cx.globalAlpha=0.35;drawScrap(x,y,11,0);cx.globalAlpha=1;cx.fillStyle='rgba(36,26,74,0.6)';circle(x,y,12);cx.fill();}});
+ F.bolts.forEach((b,i)=>{const x=36+i*40,y=45;if(b.got&&!F.won){if(Math.sin(gt*6)>-0.2){circle(x,y,14);cx.strokeStyle='#ffe14a';cx.lineWidth=2;cx.setLineDash([4,3]);cx.stroke();cx.setLineDash([]);}drawScrap(x,y,11,gt);}
+  else if(b.got||b.had){cx.globalAlpha=b.had?0.6:1;drawScrap(x,y,11,0);cx.globalAlpha=1;}else{cx.globalAlpha=0.35;drawScrap(x,y,11,0);cx.globalAlpha=1;cx.fillStyle='rgba(36,26,74,0.6)';circle(x,y,12);cx.fill();}});
+ const held=F.won?0:F.got.length;if(held){rr(14,64,236,22,10);fs('rgba(36,26,74,0.85)',2);txt(`Holding ${held}: reach the FINISH to keep!`,132,75,12,'#ffe14a','center',false,BODY);}
  // progress
  const px0=330,px1=630,py=26;line(px0,py,px1,py,6,'rgba(36,26,74,0.7)');line(px0,py,px0+(px1-px0)*clamp(F.far/L.goal,0,1),py,6,'#ffe14a');
  for(const p of players){if(p.down)continue;const u=clamp((p.x+15)/L.goal,0,1);circle(px0+(px1-px0)*u,py,7);fs(BOTC[p.char].body,2);}
@@ -3050,22 +3055,24 @@ function drawLevelHUD(){const L=F.lvl;
  txt(F.time.toFixed(1)+'s',W-16,22,18,'#fff','right',true,BODY);txt(DIFFS[F.diff].name,W-16,44,13,['#7ff7ff','#fff','#ff8fb0'][F.diff],'right',true,BODY);
  for(const p of players)drawPlayerHUD(p);
  if(F.ambush&&Math.sin(gt*20)>-0.3){const A=F.ambush,x=A.side<0?26:W-26;circle(x,A.y,18);fs('#ff4f7b',3);txt('!',x,A.y+1,24,'#fff','center',false);tri(A.side<0?x-26:x+26,A.y,8,A.side<0?'left':'right');fs('#ff4f7b',2);}
- // "YOU GOT A BOLT!" pop-ups
+ // "GRABBED A BOLT!" pop-ups (it's only yours once you finish)
  F.pops.forEach((q,i)=>{const u=q.t,s=u<0.25?backOut(u/0.25):u>1.9?1-ease((u-1.9)/0.3):1;if(s<=0.01)return;cx.save();cx.translate(W/2,92+i*62);cx.scale(s,s);cx.rotate(-0.02);
-  rr(-150,-26,300,52,16);fs('#fff4d6',4);drawScrap(-118,1,15,gt*1.5);txt('YOU GOT A BOLT!',12,-6,24,'#c2185b','center',false);txt(`${q.n} of 5 on this course`,12,15,13,'#6b4fa0','center',false,BODY);cx.restore();});
+  rr(-150,-26,300,52,16);fs('#fff4d6',4);drawScrap(-118,1,15,gt*1.5);txt('GRABBED A BOLT!',12,-6,24,'#c2185b','center',false);txt('Reach the finish line to keep it!',12,15,13,'#6b4fa0','center',false,BODY);cx.restore();});
  // intro banner
  const t=F.intro;if(t<2.2&&!F.retry){const a=clamp(Math.min(t*4,(2.2-t)*4),0,1);cx.globalAlpha=a;drawComic(L.name.toUpperCase(),W/2,H/2-90,40,'#fff','#3fa9f5',-0.04,backOut(clamp(t*3,0,1)));
   if(t>0.5)drawComic("RUN 'N GUN!",W/2,H/2-20,56,'#ffe14a','#ff4f7b',0.05,backOut(clamp((t-0.5)*4,0,1)));cx.globalAlpha=1;}
  else if(F.retry&&t<1.1)drawComic('GO!',W/2,H/2-50,64,'#ffe14a','#ff4f7b',0.05,backOut(clamp(t*4,0,1)));
- if(SAVE&&!SAVE.flags.lvTip&&t>2.2&&t<9&&!F.paused&&!F.pops.length&&!F.won){cx.globalAlpha=clamp(Math.min(t-2.2,9-t),0,1);txt('Run right, blast the bots, and grab the 5 hidden bolts!',W/2,170,17,'#fff','center',true,BODY);cx.globalAlpha=1;}if(SAVE&&!SAVE.flags.lvTip&&t>8.9){SAVE.flags.lvTip=1;writeSave();}}
+ if(SAVE&&!SAVE.flags.lvTip&&t>2.2&&t<9&&!F.paused&&!F.pops.length&&!F.won){cx.globalAlpha=clamp(Math.min(t-2.2,9-t),0,1);txt('Grab the hidden bolts, then reach the FINISH to keep them!',W/2,170,17,'#fff','center',true,BODY);cx.globalAlpha=1;}if(SAVE&&!SAVE.flags.lvTip&&t>8.9){SAVE.flags.lvTip=1;writeSave();}}
 
 // ---------------------------------------------------------------- scenes
 const Level={enter(a){if(a&&a.id)startLevel(a.id,a.diff,a.retry);},
  update(dt){if(F.paused){pauseUpdate();return;}if(MI.pause()&&!F.over&&!F.lose&&!F.won){F.paused=true;F.psel=0;tock();return;}levelUpdate(dt);},
  draw(){drawLevel();if(F.paused)drawPause();}};
 const LvlRes={enter(){const L=F.lvl,e=lvSave(L.id),first=!e.done;e.done=1;const best=!e.best||F.time<e.best;if(best)e.best=+F.time.toFixed(2);writeSave();
-  this.r={first,best:best&&!first,time:F.time,hits:F.hits,kills:F.kills,newB:F.got.slice(),got:e.got.slice(),n:e.got.filter(Boolean).length};this.t=0;this.sel=0;this.done=false;this.dinged=0;parts=[];floats=[];},
+  this.r={first,best:best&&!first,time:F.time,hits:F.hits,kills:F.kills,newB:F.got.slice(),got:e.got.slice(),n:e.got.filter(Boolean).length};this.t=0;this.sel=0;this.done=false;this.dinged=0;this.popped=false;parts=[];floats=[];},
  update(dt){this.t+=dt;updParts(dt);if(Math.random()<dt*4)burst(rnd(80,W-80),rnd(40,180),12,pick(['#fff','#ff4f7b','#7ff7ff','#6be07b','#3fa9f5']),240,0.9,4,220);
+  if(!this.popped&&this.t>2.0&&this.r.newB.length){this.popped=true;BoltPop.show(this.r.newB.length,F.lvl.name);}
+  if(BoltPop.active()){BoltPop.update(dt);return;}
   const k=Math.floor((this.t-1.0)/0.18)+1;if(this.t>1.0&&k>this.dinged&&this.dinged<5){this.dinged=k;if(this.r.got[k-1])sfx(880+k*110,0.1,'square',0.05,1320+k*110);}
   if(this.t<1.4)return;if(MI.left()||MI.up()){this.sel=0;blip();}if(MI.right()||MI.down()){this.sel=1;blip();}if(MI.ok())this.choose(this.sel);},
  choose(i){if(this.done)return;this.done=true;tock();if(i===1)Shutter.go(()=>startLevel(F.lvl.id,F.diff,true));else Shutter.go(()=>go('world'));},
@@ -3081,8 +3088,9 @@ const LvlRes={enter(){const L=F.lvl,e=lvSave(L.id),first=!e.done;e.done=1;const 
    else if(!r.got[i]){txt('?',x,y+2,22,'#a89a78','center',false);}}
   txt(`${r.n} of 5`,650,334,16,'#6b4fa0','center',false,BODY);
   if(r.n===5&&this.t>2){cx.save();cx.translate(745,180);cx.rotate(0.12);rr(-74,-16,148,32,8);fs('#6be07b',3);txt('ALL BOLTS!',0,1,17,INK,'center',false);cx.restore();}
-  if(r.newB.length&&this.t>1.6){cx.globalAlpha=clamp((this.t-1.6)*3,0,1);txt(`You got ${r.newB.length} bolt${r.newB.length>1?'s':''} this run!  You have ${SAVE.scrap} in all.`,480,408,16,'#2e8b57','center',false,BODY);cx.globalAlpha=1;}
-  if(this.t>1.4){['CONTINUE','REPLAY'].forEach((o,i)=>{const on=this.sel===i,bw=200,bx=W/2-215+i*230;rr(bx,450,bw,48,14);fs(on?'#3fa9f5':'#fff4d6',4);txt(o,bx+bw/2,474,21,on?'#fff':INK,'center',on);});}}};
+  if(r.newB.length&&this.t>1.6&&!BoltPop.active()){cx.globalAlpha=clamp((this.t-1.6)*3,0,1);txt(`You got ${r.newB.length} bolt${r.newB.length>1?'s':''} this run!  You have ${SAVE.scrap} in all.`,480,408,16,'#2e8b57','center',false,BODY);cx.globalAlpha=1;}
+  if(this.t>1.4){['CONTINUE','REPLAY'].forEach((o,i)=>{const on=this.sel===i,bw=200,bx=W/2-215+i*230;rr(bx,450,bw,48,14);fs(on?'#3fa9f5':'#fff4d6',4);txt(o,bx+bw/2,474,21,on?'#fff':INK,'center',on);});}
+  BoltPop.draw();}};
 
 // ---------------------------------------------------------------- "YOU GOT 3 BOLTS!" card (like Cuphead's coin pop-up)
 const BoltPop={q:[],cur:null,
