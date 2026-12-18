@@ -34,6 +34,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Detailed menu screens: Sprocket's shop has a window, a pegboard of tools, a hanging lamp, a WANTED poster and a cash register; the loadout, options and controls screens sit on blueprint paper; the results screen has confetti; and the story pictures have more detailed houses
 - Shaded bosses: every boss and mini-boss part gets soft light and shadow, round parts shine, big metal plates get corner bolts, lights glow and screens have a glassy reflection
 - Punchier effects: sparks streak, explosions send out shockwave rings and flashes, bullets glow, hits flash a little star and blasters have a bigger muzzle flash. On slow computers the Auto graphics setting first turns off the boss shading before switching to Fast graphics
+- Fuller chiptune sound: two-voice detuned instruments with filters and vibrato, retro pulse-wave leads, a deeper bass, punchier drums with a crash on every loop, a soft chord pad under each song, a sparkly octave echo and drum fills on repeats, plus room reverb, a melody echo, stereo and a limiter. Sound effects are thicker with a crisp attack, and explosions rumble. Overall loudness matches the old mix
 
 ## Controls
 These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.
