@@ -12,7 +12,7 @@ canvas{display:block;width:min(100vw,calc(100vh*16/9));height:auto;aspect-ratio:
 <canvas id="c" width="960" height="540" tabindex="0" aria-label="Bolt Brawl game. Click, then use the keyboard or a gamepad to play."></canvas>
 <script>
 {
-const VERSION='1.29';
+const VERSION='1.30';
 'use strict';
 // ======================================================================
 //  BOLT BRAWL: SCRAPYARD SHOWDOWN  —  core engine
@@ -222,8 +222,10 @@ function parseTrack(str){const toks=str.split(/\s+/).filter(t=>t&&t!=='|');const
  return ev;}
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const SONGS={};
-function getSong(name){if(SONGS[name])return SONGS[name];const v=SONG_VAR[name];const raw=SONGS_RAW[v?v.base:name];if(!raw)return null;
- const tracks=raw.tracks.map(([inst,s])=>({inst:(v&&v.lead&&(inst==='lead'||inst==='saw'||inst==='sq2'))?v.lead:inst,ev:parseTrack(s)}));
+function getSong(name){if(SONGS[name])return SONGS[name];const v=SONG_VAR[name],base=v?v.base:name,P=SONG_PLUS[base],raw=SONGS_RAW[base]||(P&&{bpm:P.bpm,tracks:[]});if(!raw)return null;
+ // songs with extra sections are stitched together in music.js
+ const trk=P?songTracks(raw,P):raw.tracks.map(([inst,s])=>[inst,parseTrack(s)]);
+ const tracks=trk.map(([inst,ev])=>({inst:(v&&v.lead&&(inst==='lead'||inst==='saw'||inst==='sq2'))?v.lead:inst,ev}));
  // a soft chord pad under every looping song, following the bass line bar by bar
  const bt=tracks.find(t=>t.inst==='bass');if(!raw.once&&bt){const ev=[];for(let i=0;i<bt.ev.length;i+=8){let r=null;for(let j=i;j<i+8&&j<bt.ev.length;j++)if(bt.ev[j]&&bt.ev[j].m!==undefined){r=bt.ev[j].m;break;}
    const at=ev.length;for(let j=0;j<8&&i+j<bt.ev.length;j++)ev.push(null);if(r!==null){let m=r;while(m<52)m+=12;while(m>63)m-=12;ev[at]={m,len:Math.min(8,bt.ev.length-i),ch:[0,7,12]};}}
@@ -5357,6 +5359,109 @@ function drawFX(){if(!FXL.length)return;for(const f of FXL){const u=f.t/f.life;
   else if(f.k===1){cx.globalAlpha=1-u;drawGlow(f.x,f.y,f.r*(0.7+0.3*u),f.col);}
   else{cx.globalAlpha=1-u*u;const s=f.s*(0.55+u*0.9);starE(f.x,f.y,s,s,4,f.rot,0.22);cx.fillStyle=f.col;cx.fill();circle(f.x,f.y,s*0.28);cx.fillStyle='#ffffff';cx.fill();}}
  cx.globalAlpha=1;}
+
+// ======================================================================
+//  MUSIC — longer songs. Every song now has new sections (a verse and a
+//  bridge) between returns of its main tune, and the places that used to
+//  borrow another song's tune get their own. A new section is a melody plus
+//  one chord per bar; the bass and arpeggio are built from the chords.
+// ======================================================================
+function parseChord(s){const m=/^([A-G]#?)(m|dim)?$/.exec(s);return m?{pc:NOTE[m[1]],q:m[2]||''}:{pc:0,q:''};}
+function chordRoot(pc,lo){return lo+((pc-lo%12)%12+12)%12;}
+const BASS_ST={pump:[0,0,12,0,0,0,12,0],oct:[0,null,12,null,0,null,12,null],walk:[0,null,null,null,7,null,null,null],hop:[0,null,-5,null,0,null,-5,null],
+ hop2:[0,null,0,null,-5,null,-5,null],run:[0,null,7,null,0,null,7,null],reef:[0,null,null,0,7,null,0,null],drive:[0,12,0,12,0,12,0,12]};
+function genBass(chs,st,lo,L){const pat=BASS_ST[st]||BASS_ST.oct,ev=[];for(let i=0;i<L;i++){const c=chs[Math.floor(i/8)%chs.length],o=pat[i%8];ev.push(o===null?null:{m:chordRoot(c.pc,lo)+o,len:1});}return ev;}
+function genArp(chs,st,lo,L){const ev=[];for(let i=0;i<L;i++){const c=chs[Math.floor(i/8)%chs.length],r=chordRoot(c.pc,lo),t=r+(c.q?3:4),f=r+(c.q==='dim'?6:7),k=i%8;
+ const m=st==='down'?[r+12,f,t,f][k%4]:st==='sparse'?[t,null,f,null,r+12,null,f,null][k]:[r,t,f,t][k%4];ev.push(m==null?null:{m,len:1});}return ev;}
+function repEv(ev,L){const out=[];for(let i=0;i<L;i++)out.push(ev.length?ev[i%ev.length]:null);return out;}
+// stitch a song together from its sections, part by part
+function songTracks(raw,P){const secs={},roleOf=i=>i==='bass'?'bass':i==='arp'?'arp':i==='drum'?'drum':'mel';
+ let mel=P.inst||'lead';
+ if(raw.tracks&&raw.tracks.length){const evs=raw.tracks.map(([i,s])=>[i,parseTrack(s)]);let L=1;for(const[,e]of evs)L=L*e.length/gcd(L,e.length);const t={L};
+  for(const[i,e]of evs){t[roleOf(i)]=repEv(e,L);if(roleOf(i)==='mel')mel=i;}secs.A=t;}
+ for(const k in P.sec){const S=P.sec[k],m=parseTrack(S.lead),L=m.length,chs=S.ch.trim().split(/\s+/).map(parseChord),t={L,mel:m};
+  t.bass=genBass(chs,P.bass,P.bassLo||36,L);if(P.arp)t.arp=genArp(chs,P.arp,P.arpLo||60,L);t.drum=repEv(parseTrack(S.drum||P.drum||'k . h . s . h .'),L);secs[k]=t;}
+ const roles=['mel','bass','arp','drum'].filter(r=>Object.values(secs).some(s=>s[r]));
+ return roles.map(r=>[r==='mel'?mel:r,P.form.flatMap(k=>secs[k][r]||new Array(secs[k].L).fill(null))]);}
+
+const SONG_PLUS={
+ // ---- title screen (C major)
+ title:{bass:'hop2',bassLo:41,form:['A','B','A','C'],sec:{
+  B:{ch:'Am F C G Am F G G',drum:'kc . h . s . h . | k . h . s . h h',lead:'E5 . D5 C5 . D5 E5 . | A4 - - . C5 . D5 . | E5 . G5 . E5 D5 C5 . | D5 - - . . . G4 . | E5 . D5 C5 . D5 E5 . | F5 - E5 . D5 . C5 . | D5 . E5 . F5 . G5 . | D5 - - - B4 . . .'},
+  C:{ch:'F G Em Am F G C C',drum:'kc . h k s . h . | k k h . s . h s',lead:'A5 . G5 . F5 . A5 . | G5 - - . D5 . B4 . | E5 . G5 . B5 . G5 . | A5 - - . E5 . C5 . | F5 . A5 . C6 . A5 . | B5 - A5 . G5 . D5 . | E5 . G5 . C6 . G5 . | C6 - - - . . G4 .'}}},
+ // ---- Sprocketville valley (F major)
+ overworld:{bass:'walk',bassLo:36,arp:'up',arpLo:60,form:['A','B','A','C'],sec:{
+  B:{ch:'Dm A# F C Dm A# C C',drum:'kc . h . s . h . | k . h . s . h .',lead:'D5 . F5 . A5 . F5 . | D5 - - . F5 . D5 . | C5 . F5 . A5 . C6 . | A5 - G5 - - . . . | F5 . A5 . D6 . A5 . | F5 - - . D5 . F5 . | G5 . A5 . A#5 . A5 . | G5 - - - E5 . C5 .'},
+  C:{ch:'A# C Am Dm Gm C F F',drum:'kc . h . s . h h | k . h k s . h h',lead:'A#5 . A5 . G5 . F5 . | E5 - - . G5 . C6 . | A5 . G5 . E5 . C5 . | D5 - - . F5 . A5 . | A#5 . A5 . G5 . D5 . | E5 . F5 . G5 . A#5 . | A5 . C6 . A5 . F5 . | F5 - - - . . C5 .'}}},
+ // ---- Rustjaw (A minor)
+ fight:{bass:'pump',bassLo:40,form:['A','B','A','C'],sec:{
+  B:{ch:'F G Em Am F G E E',drum:'kc h s h k k s h | k h s h k s s s',lead:'C5 . C5 A4 . C5 F5 . | D5 . B4 . G4 . D5 . | E5 . E5 G5 . E5 B5 . | A5 - - . E5 . C5 . | F5 . E5 . F5 . A5 . | G5 . F5 . E5 . D5 . | E5 . G#5 . B5 . G#5 . | E5 - - . D5 . B4 .'},
+  C:{ch:'Dm Am Dm E Dm Am F E',drum:'kc . h . s . h . | k . h . s s s s',lead:'D5 . . F5 . . A5 . | E5 - - - C5 . A4 . | D5 . . F5 . . A5 . | G#5 - - - E5 . B4 . | F5 . E5 . D5 . F5 . | E5 . C5 . A4 . C5 . | F5 . E5 . F5 . G5 . | G#5 - - . B5 - - .'}}},
+ // ---- Madame Megavolt (E minor)
+ fight2:{bass:'oct',bassLo:35,arp:'up',arpLo:59,form:['A','B','A','C'],sec:{
+  B:{ch:'C D Bm Em C D B B',drum:'kc . s . k k s . | k . s . k k s s',lead:'G5 . E5 . C5 . E5 G5 | F#5 . D5 . A4 . D5 . | B4 . D5 . F#5 . B5 . | G5 - - . E5 . B4 . | C5 . E5 . G5 . C6 . | A5 . F#5 . D5 . A5 . | B5 . A5 . G5 . F#5 . | D#5 - - . F#5 . B4 .'},
+  C:{ch:'Am Em Am B Am Em C B',drum:'kc . s h k . s h | k k s h k s s s',lead:'A4 . C5 . E5 . A5 . | G5 - - . B4 . E5 . | A5 . G5 . E5 . C5 . | B4 - - . D#5 . F#5 . | A5 . C6 . A5 . E5 . | G5 . B5 . G5 . E5 . | E5 . G5 . C6 . E6 . | D#6 - - . B5 . F#5 .'}}},
+ // ---- Baron Blackout (D minor)
+ final:{bass:'pump',bassLo:33,form:['A','B','A','C'],sec:{
+  B:{ch:'Gm Dm A Dm Gm Dm E A',drum:'kc h s h k h s k | k h s h k k s s',lead:'G5 . A#5 . D6 . A#5 . | A5 . F5 . D5 . F5 . | E5 . C#5 . E5 . A5 . | F5 - - . D5 . A4 . | A#4 . D5 . G5 . A#5 . | A5 . G5 . F5 . D5 . | E5 . G#5 . B5 . D6 . | C#6 - - . A5 . E5 .'},
+  C:{ch:'A# C Dm Dm A# C A A',drum:'kc . s . k . s . | k k s h k s s o',lead:'D5 - - . F5 - - . | E5 - - . G5 - - . | F5 . G5 . A5 . D6 . | A5 - - - . . . . | D6 . C6 . A#5 . F5 . | G5 . A5 . A#5 . C6 . | C#6 . A5 . E5 . C#5 . | E5 - - . A4 . C#5 .'}}},
+ // ---- Sprocket's shop (D major)
+ shop:{bass:'hop',bassLo:43,form:['A','B'],sec:{
+  B:{ch:'G A F#m Bm G A D D',drum:'k . h . s . h . | k . h k s . h h',lead:'B5 . A5 . G5 . D5 . | E5 . F#5 . A5 . C#5 . | F#5 . E5 . C#5 . A4 . | B4 - - . D5 . F#5 . | G5 . B5 . D6 . B5 . | A5 . G5 . F#5 . E5 . | F#5 . A5 . D6 . A5 . | D5 - - . . . A4 .'}}},
+ // ---- Tidebolt Isle (G major)
+ reef:{bass:'reef',bassLo:40,arp:'up',arpLo:62,form:['A','B','A','C'],sec:{
+  B:{ch:'C D Bm Em C D G G',drum:'kc . h k s . h h | k . h k s h . h',lead:'E5 . G5 . C6 . G5 . | F#5 . A5 . D6 . A5 . | D5 . F#5 . B5 . A5 . | G5 - - . E5 . B4 . | C5 . E5 . G5 . E5 . | D5 . F#5 . A5 . C6 . | B5 . A5 . G5 . D5 . | G5 - - - . . D5 .'},
+  C:{ch:'Em C G D Em C D D',drum:'kc . h . s . h k | k . h k s s h h',lead:'B4 . E5 . G5 . B5 . | C6 - - . G5 . E5 . | D5 . G5 . B5 . G5 . | A5 - - . F#5 . D5 . | E5 . G5 . B5 . E6 . | C6 . B5 . A5 . G5 . | F#5 . A5 . D6 . C6 . | A5 - - . F#5 . D5 .'}}},
+ // ---- Glacier Isle (E minor)
+ glacier:{bass:'walk',bassLo:40,arp:'sparse',arpLo:72,form:['A','B','A','C'],sec:{
+  B:{ch:'C D Bm Em Am C B B',drum:'kc . . . h . . . | k . . . h . h .',lead:'E5 - - . G5 . C6 . | B5 - A5 . F#5 . D5 . | D5 . F#5 . B5 . A5 . | G5 - - - E5 . . . | A4 . C5 . E5 . A5 . | G5 - E5 . C5 . E5 . | F#5 . D#5 . B4 . D#5 . | F#5 - - - . . . .'},
+  C:{ch:'Em G Am B Em G C B',drum:'kc . . . h . h . | k . h . h . h h',lead:'G5 . B5 . E6 . B5 . | D6 - - . B5 . G5 . | A5 . C6 . E6 . C6 . | B5 - - - F#5 . . . | E6 . D6 . B5 . G5 . | B5 . A5 . G5 . D5 . | E5 . G5 . C6 . E6 . | D#6 - - - B5 . . .'}}},
+ // ---- Shellshock (G minor)
+ fight3:{bass:'pump',bassLo:34,form:['A','B','A','C'],sec:{
+  B:{ch:'D# F Cm D D# F D D',drum:'kc . s . k k s . | k . s h k . s s',lead:'D#5 . G5 . A#5 . G5 . | F5 . A5 . C6 . A5 . | G5 . D#5 . C5 . D#5 . | F#5 - - . A5 . D5 . | G5 . A#5 . D#6 . A#5 . | A5 . C6 . F6 . C6 . | A5 . F#5 . D5 . F#5 . | A5 - - . D5 . F#5 .'},
+  C:{ch:'Gm Cm D Gm D# Cm D D',drum:'kc h s h k h s h | k k s h k s s o',lead:'G4 . A#4 . D5 . G5 . | D#5 - - . C5 . G4 . | F#4 . A4 . D5 . F#5 . | G5 - - . D5 . A#4 . | D#5 . G5 . A#5 . D#6 . | D6 . C6 . A#5 . G5 . | A5 . F#5 . D5 . A4 . | D5 - - . F#5 - - .'}}},
+ // ---- Frostbyte (D minor)
+ fight4:{bass:'oct',bassLo:33,arp:'down',arpLo:65,form:['A','B','A','C'],sec:{
+  B:{ch:'Gm A Dm A# Gm A A A',drum:'kc . h . s . h k | . k h . s . h h',lead:'G5 . A#5 . G5 . D5 . | E5 . C#5 . E5 . A5 . | F5 . D5 . A4 . D5 . | F5 - - . D5 . A#4 . | D5 . G5 . A#5 . D6 . | C#6 . A5 . E5 . A5 . | C#6 . E6 . C#6 . A5 . | E5 - - . A4 . C#5 .'},
+  C:{ch:'Dm C A# A Dm C A# A',drum:'kc . s . k . s . | k . s . k k s s',lead:'A5 . . F5 . . D5 . | G5 . . E5 . . C5 . | F5 . . D5 . . A#4 . | E5 - - - C#5 - - . | D6 . A5 . F5 . A5 . | C6 . G5 . E5 . G5 . | A#5 . F5 . D5 . F5 . | A5 - - . E5 . C#5 .'}}},
+ // ---- Motherboard (C minor)
+ final2:{bass:'pump',bassLo:29,arp:'down',arpLo:60,form:['A','B','A','C'],sec:{
+  B:{ch:'G# A# Gm Cm G# A# G G',drum:'kc h s h k h s h | k h s k x h s o',lead:'C6 . G#5 . D#5 . G#5 . | D6 . A#5 . F5 . A#5 . | A#5 . G5 . D5 . G5 . | C6 - - . G5 . D#5 . | D#5 . G#5 . C6 . D#6 . | D6 . C6 . A#5 . F5 . | B5 . D6 . G6 . D6 . | B5 - - . G5 . D5 .'},
+  C:{ch:'Fm Cm Fm G Fm Cm G# G',drum:'kc . s . k . s . | k h s h k s s o',lead:'F5 . G#5 . C6 . G#5 . | G5 - - . D#5 . C5 . | F5 . G#5 . C6 . F6 . | D6 - - - B5 . . . | C6 . G#5 . F5 . G#5 . | G5 . D#5 . C5 . D#5 . | C6 . D#6 . G#6 . D#6 . | D6 - - . B5 . G5 .'}}},
+ // ---- Scrapyard Sprint (F major)
+ run:{bass:'run',bassLo:34,arp:'up',arpLo:62,form:['A','B','A','C'],sec:{
+  B:{ch:'Dm A# C F Dm A# C C',drum:'kc . s . k k s . | k . s . k . s s',lead:'D5 . F5 . A5 . F5 D5 | A#4 . D5 . F5 . D5 . | C5 . E5 . G5 . C6 . | A5 - - . F5 . C5 . | D5 . F5 . A5 . D6 . | C6 . A#5 . A5 . F5 . | G5 . A5 . A#5 . C6 . | A#5 - - . G5 . E5 .'},
+  C:{ch:'A# F C F A# F C C',drum:'kc h s h k h s h | k k s h k s s s',lead:'F5 . A#5 . D6 . A#5 . | C6 . A5 . F5 . A5 . | G5 . E5 . C5 . E5 . | F5 - - . A5 . C6 . | D6 . C6 . A#5 . F5 . | A5 . G5 . F5 . C5 . | E5 . G5 . C6 . E6 . | C6 - - . G5 . E5 .'}}},
+ // ---- Power Line Run (D minor)
+ run2:{bass:'drive',bassLo:33,arp:'down',arpLo:60,form:['A','B','A','C'],sec:{
+  B:{ch:'A# C Dm Dm A# C A A',drum:'kc h s h k k s h | k h s h k s s o',lead:'F5 . D5 . A#4 . D5 . | E5 . G5 . C6 . G5 . | F5 . A5 . D6 . A5 . | F5 - - . D5 . A4 . | A#4 . D5 . F5 . A#5 . | G5 . C6 . E6 . C6 . | C#6 . A5 . E5 . C#5 . | E5 - - . A5 . C#6 .'},
+  C:{ch:'Gm Dm Gm A Gm Dm A# A',drum:'kc . s . k k s . | k h s h k s s s',lead:'G5 . . D5 . . G5 . | A5 - - . F5 . D5 . | A#5 . . G5 . . D5 . | C#5 - - . E5 . A5 . | G5 . A#5 . D6 . A#5 . | A5 . F5 . D5 . F5 . | F5 . A#5 . D6 . F6 . | E6 - - . C#6 . A5 .'}}},
+ // ======== brand-new tunes for places that used to borrow another song
+ // ---- The Overclock: ticking clockwork (B minor)
+ fightC:{bpm:164,inst:'lead',bass:'oct',bassLo:35,arp:'up',arpLo:59,form:['A','B','A','C'],sec:{
+  A:{ch:'Bm G D A Bm G A A',drum:'k h s h k h s h | k h s h k k s h',lead:'B4 . F#5 . B5 . F#5 . | G5 . D5 . B4 . D5 . | F#5 . A5 . D6 . A5 . | C#6 - - . A5 . E5 . | B5 . A5 . F#5 . D5 . | B4 . D5 . G5 . B5 . | A5 . G5 . F#5 . E5 . | F#5 - - . C#5 . A4 .'},
+  B:{ch:'Em F#m G A Em F#m F# F#',drum:'kc h s h k h s h | k h s k k h s s',lead:'E5 . G5 . B5 . G5 . | F#5 . A5 . C#6 . A5 . | G5 . B5 . D6 . B5 . | A5 - - . E5 . C#5 . | B4 . E5 . G5 . E5 . | C#5 . F#5 . A5 . F#5 . | A#5 . C#6 . F#6 . C#6 . | A#5 - - . F#5 . C#5 .'},
+  C:{ch:'G A Bm Bm G A F# F#',drum:'kc . s . k . s . | k h s h k s s o',lead:'D5 - - . G5 - - . | E5 - - . A5 - - . | F#5 . B5 . D6 . F#6 . | D6 - - - B5 . . . | B5 . A5 . G5 . D5 . | C#6 . B5 . A5 . E5 . | F#5 . A#5 . C#6 . E6 . | C#6 - - . A#5 . F#5 .'}}},
+ // ---- course mini-bosses (F# minor)
+ miniboss:{bpm:172,inst:'lead',bass:'pump',bassLo:37,arp:'down',arpLo:61,form:['A','B'],sec:{
+  A:{ch:'F#m D E F#m F#m D E C#',drum:'k h s h k k s h | k h s h k s s s',lead:'F#5 . F#5 A5 . F#5 C#6 . | A5 . F#5 . D5 . F#5 . | G#5 . E5 . B4 . E5 . | F#5 - - . C#5 . F#5 . | A5 . C#6 . F#6 . C#6 . | D6 . A5 . F#5 . A5 . | B5 . G#5 . E5 . B5 . | G#5 - - . F5 . C#5 .'},
+  B:{ch:'Bm C#m D E Bm C#m C# C#',drum:'kc . s . k k s . | k . s h k s s o',lead:'B4 . D5 . F#5 . B5 . | G#5 - - . E5 . C#5 . | D5 . F#5 . A5 . D6 . | B5 - - . G#5 . E5 . | F#5 . B5 . D6 . B5 . | C#6 . B5 . G#5 . E5 . | F5 . G#5 . C#6 . F6 . | G#5 - - . F5 . C#5 .'}}},
+ // ---- Coral Coast course (A major)
+ runReef:{bpm:150,inst:'sq2',bass:'reef',bassLo:40,arp:'up',arpLo:61,form:['A','B','A','C'],sec:{
+  A:{ch:'A D E A F#m D E E',drum:'k . h k s . h h | k . h k s h . h',lead:'E5 . A5 . C#6 . A5 E5 | F#5 . A5 . D6 . A5 . | G#5 . B5 . E6 . B5 . | A5 - - . C#6 . E6 . | C#6 . A5 . F#5 . A5 . | F#5 . D5 . A4 . D5 . | E5 . G#5 . B5 . D6 . | C#6 - - . B5 . G#5 .'},
+  B:{ch:'D E C#m F#m D E A A',drum:'kc . s . k k s . | k . s . k . s s',lead:'A5 . F#5 . D5 . F#5 . | G#5 . E5 . B4 . E5 . | E5 . G#5 . C#6 . G#5 . | A5 - - . F#5 . C#5 . | D5 . F#5 . A5 . D6 . | B5 . G#5 . E5 . G#5 . | A5 . C#6 . E6 . C#6 . | A5 - - . E5 . C#5 .'},
+  C:{ch:'F#m D A E F#m D E E',drum:'kc h s h k h s h | k k s h k s s o',lead:'F#5 . . A5 . . C#6 . | D6 - - . A5 . F#5 . | E5 . . A5 . . C#6 . | B5 - - . G#5 . E5 . | F#5 . A5 . C#6 . F#6 . | F#6 . E6 . D6 . A5 . | B5 . G#5 . E5 . G#5 . | B5 - - . E5 . G#5 .'}}},
+ // ---- Frosty Peaks course (E major)
+ runSnow:{bpm:148,inst:'tri',bass:'drive',bassLo:40,arp:'sparse',arpLo:69,form:['A','B','A','C'],sec:{
+  A:{ch:'E B C#m A E B A B',drum:'k h s h k k s h | k h s h k s s o',lead:'B4 . E5 . G#5 . B5 . | A5 . F#5 . D#5 . F#5 . | G#5 . E5 . C#5 . E5 . | A5 - - . C#6 . E6 . | E6 . B5 . G#5 . B5 . | D#6 . B5 . F#5 . B5 . | C#6 . A5 . E5 . A5 . | B5 - - . F#5 . D#5 .'},
+  B:{ch:'C#m G#m A E C#m G#m A B',drum:'kc . s . k . s h | k . s h k k s s',lead:'C#5 . E5 . G#5 . E5 . | D#5 . G#5 . B5 . G#5 . | A5 . E5 . C#5 . E5 . | G#5 - - . E5 . B4 . | E5 . G#5 . C#6 . G#5 . | B5 . G#5 . D#5 . G#5 . | C#6 . B5 . A5 . E5 . | F#5 - - . A5 . D#6 .'},
+  C:{ch:'A B G#m C#m A B E E',drum:'kc . h . s . h . | k k h . s s s s',lead:'A5 - - . C#6 - - . | B5 - - . D#6 - - . | G#5 . B5 . D#6 . B5 . | C#6 - - - G#5 . . . | E6 . C#6 . A5 . E5 . | F#5 . A5 . B5 . D#6 . | E6 . B5 . G#5 . E5 . | E5 - - . B4 . G#4 .'}}},
+ // ---- Grandpa's training yard (C major)
+ yard:{bpm:118,inst:'sq2',bass:'hop2',bassLo:41,arp:'up',arpLo:60,form:['A','B'],sec:{
+  A:{ch:'C G Am F C G F G',drum:'k . h . s . h . | k . h k s . h .',lead:'E5 . G5 . C6 . G5 . | D5 . G5 . B5 . G5 . | C5 . E5 . A5 . E5 . | F5 - - . A5 . C6 . | G5 . E5 . C5 . E5 . | D5 . B4 . G4 . B4 . | C5 . F5 . A5 . F5 . | G5 - - . B4 . D5 .'},
+  B:{ch:'F G Em Am F G C C',drum:'kc . h k s . h h | k . h k s h . h',lead:'A5 . G5 . F5 . C5 . | D5 . G5 . B5 . D6 . | B5 . G5 . E5 . G5 . | A5 - - . E5 . C5 . | F5 . A5 . C6 . A5 . | B5 . G5 . D5 . F5 . | E5 . G5 . C6 . E6 . | C6 - - . G5 . E5 .'}}}};
+// these names used to be borrowed versions of other songs; now they are their own tunes
+for(const k of['fightC','miniboss','runReef','runSnow','yard'])delete SONG_VAR[k];
 
 // ======================================================================
 //  SCENES + MAIN LOOP
