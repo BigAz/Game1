@@ -23,6 +23,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Bolt economy: bosses never pay. Find the 5 bolts hidden in each run 'n gun course (20 in all), and a few friendly townsfolk hand out 7 more (Grandpa gives 3). Upgrades cost 2 to 4 bolts and the whole shop costs 48, so with 27 bolts you have to pick your favorites
 - Course bolts only count when you reach the finish line: grab one and you are just holding it, and if you crash or quit it goes back to its hiding spot. Finish the course and a "YOU GOT 3 BOLTS!" card pops up (the same card pops up when townsfolk give you bolts)
 - 1 or 2 players on one keyboard, or gamepads, with every key and button changeable on the Controls screen
+- Online co-op: play together on two devices over the internet with a 4-letter room code (see below)
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
@@ -36,6 +37,21 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Punchier effects: sparks streak, explosions send out shockwave rings and flashes, bullets glow, hits flash a little star and blasters have a bigger muzzle flash. On slow computers the Auto graphics setting first turns off the boss shading before switching to Fast graphics
 - Fuller chiptune sound: two-voice detuned instruments with filters and vibrato, retro pulse-wave leads, a deeper bass, punchier drums with a crash on every loop, a soft chord pad under each song, a sparkly octave echo and drum fills on repeats, plus room reverb, a melody echo, stereo and a limiter. Sound effects are thicker with a crisp attack, and explosions rumble. Overall loudness matches the old mix
 - Longer songs: every song has a second verse and a bridge between returns of its main tune, so fight songs play for about 50 seconds and map songs for over a minute before they repeat. The Overclock, the mini-bosses, Coral Coast, Frosty Peaks and the training yard each have their own new tune instead of borrowing another song's
+
+## Online co-op
+1. Both players open https://bigaz.github.io/Game1/ on their own device.
+2. Player 1 picks **ONLINE CO-OP**, then **HOST A GAME**, and gets a 4-letter room code.
+3. Player 2 picks **ONLINE CO-OP**, then **JOIN A GAME**, types the code and presses Enter (or picks the letters with the D-pad and presses A).
+4. Player 1 picks a save file. Player 2 plays Rivet with their own keyboard or gamepad, using their own key settings.
+
+How it works: the host's game sends its picture and sound to the friend's device, like a video call, and the friend's button presses are sent back. Progress saves on the host's device. The friend may notice a small delay.
+
+- The host can also press Enter on the room code screen to start playing while waiting. The friend can join at any time (if a fight is already going, they jump in after it).
+- The friend can tap Esc to pause, or hold Esc (or Back on a gamepad) to leave. If they get disconnected, they can rejoin with the same code. The host ends the online game from the map menu (**End online game**).
+- The two devices connect to each other directly. Some networks (school Wi-Fi especially) block that. If it can't connect, try home Wi-Fi or a phone hotspot.
+- Trying it on one computer? Use two separate windows side by side: a game in a hidden tab pauses.
+- Online play only works on the website, not in the preview window.
+- The devices find each other through the free PeerJS service. PeerJS is included under the MIT License (see PEERJS-LICENSE.txt).
 
 ## Controls
 These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.
