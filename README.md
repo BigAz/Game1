@@ -24,6 +24,7 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 - Course bolts only count when you reach the finish line: grab one and you are just holding it, and if you crash or quit it goes back to its hiding spot. Finish the course and a "YOU GOT 3 BOLTS!" card pops up (the same card pops up when townsfolk give you bolts)
 - 1 or 2 players on one keyboard, or gamepads, with every key and button changeable on the Controls screen
 - Online co-op: play together on two devices over the internet with a 4-letter room code (see below)
+- Phones and tablets: on-screen touch controls appear when you touch the screen (see below)
 - 3 difficulties (on Chill, bosses skip their final phase) and 3 save files
 - Guided tutorial with Grandpa Gizmo (starts right after the opening story on a new game, or pick TUTORIAL on the title screen)
 - Auto / Fancy / Fast graphics setting so it runs smoothly on Chromebooks
@@ -42,16 +43,27 @@ A run-and-gun boss rush with run 'n gun courses, playable right in your browser.
 1. Both players open https://bigaz.github.io/Game1/ on their own device.
 2. Player 1 picks **ONLINE CO-OP**, then **HOST A GAME**, and gets a 4-letter room code.
 3. Player 2 picks **ONLINE CO-OP**, then **JOIN A GAME**, types the code and presses Enter (or picks the letters with the D-pad and presses A).
-4. Player 1 picks a save file. Player 2 plays Rivet with their own keyboard or gamepad, using their own key settings.
+4. Player 1 picks a save file. Player 2 plays Rivet with their own keyboard, gamepad or touch controls, using their own key settings.
 
-How it works: the host's game sends its picture and sound to the friend's device, like a video call, and the friend's button presses are sent back. Progress saves on the host's device. The friend may notice a small delay.
+How it works:
+- **Fights and run 'n gun courses:** both devices run the fight themselves and swap button presses every 1/60 of a second, a few steps ahead of time. Each player sees their own moves right away; the delay is only a few hundredths of a second (it adapts to the connection). Both games start the fight with the same dice, so they stay identical, and twice a second they compare notes to make sure. If they ever drift apart, or one stops answering for a few seconds, the friend switches back to watching the host's game for the rest of that fight.
+- **Map and menus:** the host's game sends its picture and sound to the friend's device, like a video call, and the friend's button presses are sent back. There's a small delay here.
+- Progress saves on the host's device. A "Waiting for your friend..." note shows if the other device falls behind for a moment.
 
 - The host can also press Enter on the room code screen to start playing while waiting. The friend can join at any time (if a fight is already going, they jump in after it).
-- The friend can tap Esc to pause, or hold Esc (or Back on a gamepad) to leave. If they get disconnected, they can rejoin with the same code. The host ends the online game from the map menu (**End online game**).
+- The friend can tap Esc to pause, or hold Esc (or Back on a gamepad, or LEAVE on touch) to leave. If they get disconnected, they can rejoin with the same code. The host ends the online game from the map menu (**End online game**).
 - The two devices connect to each other directly. Some networks (school Wi-Fi especially) block that. If it can't connect, try home Wi-Fi or a phone hotspot.
 - Trying it on one computer? Use two separate windows side by side: a game in a hidden tab pauses.
 - Online play only works on the website, not in the preview window.
 - The devices find each other through the free PeerJS service. PeerJS is included under the MIT License (see PEERJS-LICENSE.txt).
+
+## Phones and tablets
+- Touch the screen and the touch controls appear: a stick on the left and JUMP, SHOOT, DASH, SUPER, SWAP and LOCK buttons on the right, plus a pause button. Slide your thumb from one button to another without lifting it.
+- The buttons change with the screen: OK and BACK in menus, GO and MENU on the map.
+- Sideways, the game fills the screen with the controls over its corners. Upright, the game sits at the top with the controls underneath.
+- On Android, the corner button with four brackets goes full screen.
+- Pressing a key on a keyboard hides the touch controls again.
+- To join an online game on a phone, tap the code boxes to bring up the keyboard.
 
 ## Controls
 These are the default keys. You can change any of them (and the gamepad buttons) on the **Controls** screen: from the title screen, the map menu, or the pause menu. Pick a box, press Enter, then press the new key. If that key is already used, the two swap.
